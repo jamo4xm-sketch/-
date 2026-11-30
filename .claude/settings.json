@@ -20,6 +20,7 @@
     "context7@anthropic-plugin-directory": true,
     "playwright@anthropic-plugin-directory": true,
     "typescript-lsp@anthropic-plugin-directory": true,
-    "pyright-lsp@anthropic-plugin-directory": true
+    "pyright-lsp@anthropic-plugin-directory": true,
+    "superpowers@anthropic-plugin-directory": true
   }
 }
