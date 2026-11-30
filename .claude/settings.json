@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "tokeneconomizer": { "source": { "source": "github", "repo": "microsoft/TokenEconomizer" } },
+    "heydamir": { "source": { "source": "github", "repo": "heydamir/unslop" } },
+    "thedotmack": { "source": { "source": "github", "repo": "thedotmack/claude-mem" } }
+  },
+  "enabledPlugins": {
+    "claude-code-setup@anthropic-plugin-directory": true,
+    "tokeneconomizer@tokeneconomizer": true,
+    "unslop@heydamir": true,
+    "claude-mem@thedotmack": true
+  }
+}
