@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Look up current library documentation through Context7.
+
+  ctx7 find <library name> "<what you want to do>"   -> matching library IDs
+  ctx7 docs <library id> "<question>" [version]       -> documentation excerpts
+
+The API key is not stored here: in Claude Code cloud sessions the network
+proxy adds it to requests for mcp.context7.com. Elsewhere, set
+CONTEXT7_API_KEY.
+"""
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+URL = "https://mcp.context7.com/mcp"
+
+
+def call(tool, args):
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                       "params": {"name": tool, "arguments": args}}).encode()
+    headers = {"Content-Type": "application/json",
+               "Accept": "application/json, text/event-stream"}
+    key = os.environ.get("CONTEXT7_API_KEY")
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    req = urllib.request.Request(URL, data=body, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            raw = r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        sys.exit(f"Context7 returned {e.code}. Check the API key or network access.")
+    except urllib.error.URLError as e:
+        sys.exit(f"Could not reach Context7: {e.reason}")
+    lines = [l[6:] for l in raw.splitlines() if l.startswith("data: ")] or [raw]
+    msg = json.loads(lines[-1])
+    if "error" in msg:
+        sys.exit(f"Context7 error: {msg['error'].get('message')}")
+    for part in msg["result"].get("content", []):
+        if part.get("type") == "text":
+            print(part["text"])
+
+
+def main():
+    a = sys.argv[1:]
+    if len(a) >= 3 and a[0] == "find":
+        call("resolve-library-id", {"libraryName": a[1], "query": a[2]})
+    elif len(a) >= 3 and a[0] == "docs":
+        args = {"libraryId": a[1], "query": a[2]}
+        if len(a) > 3:
+            args["version"] = a[3]
+        call("query-docs", args)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()
