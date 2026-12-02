@@ -3,7 +3,9 @@
   * a rounded tray that sits on the desk and overhangs its front edge
   * a flat phone / iPad shelf on the left with an angled slot for the device
   * a tall, curved divider fin and a pen cup on the right (with a divider)
-  * a clamp block under the front with an M10 screw (nut trap from below)
+  * a clamp block under the front; a printed M20 screw with a knob comes up
+    from below through a printed nut (in a pocket on top of the jaw) and
+    presses a pad against the underside of the desk
   * a round J-hook under the clamp for a bag
   * the VEXO logo standing out on the front of the pen cup
 
@@ -14,14 +16,22 @@ file's folder, select VexoClip_Fusion and click Run.
 The timeline gets one named sketch and one extrude per step (see STEPS):
    1 Tray            2 Pen cup          3 Pen pocket       4 Divider fin
    5 Pen divider     6 Phone slot       7 Cable notch      8 Desk clamp
-   9 Bag hook       10 Screw hole      11 Nut trap        12 VEXO logo
+   9 Bag hook       10 Nut pocket      11 Screw hole      12 VEXO logo
+  13 Nut            14 Nut bore        15 Nut thread      16 Knob
+  17 Screw shaft    18 Screw thread    19 Pad pin         20 Pad
+  21 Pad socket
+Bodies: VEXO Desk Clip, Clamp Nut, Clamp Screw, Pressure Pad.
+
+Fusion's modeled threads are drawn to the ISO size (6H / 6g). The STL files
+from generate.py add 0.25 mm extra clearance per thread for 3D printing; if you
+export from Fusion instead and the screw is tight, scale the nut by 101%.
 
 Axes: X left to right, Y toward the back of the desk, Z up.
 The desk top is Z = 0 and its front edge is Y = 0.
 
 User Parameters (Modify > Change Parameters) drive every extrude distance and
 offset: trayH, cupH, floorT, finT, penX0, dividerH, slotX0, slotLen, clampX0,
-clampW, hookW, nutDepth, logoDepth. The outlines inside the sketches are drawn
+clampW, hookW, nutH, knobH, shaftLen, padH, logoDepth. The outlines inside the sketches are drawn
 to fit the starting values in PARAMS; edit a sketch to change its shape, or
 change PARAMS and run the script again in a new design.
 
@@ -62,14 +72,27 @@ PARAMS = {
     "clamp_x0": 34.0,
     "clamp_w": 56.0,
     "spine_front_y": -16.0,  # front of the clamp block (set back from the tray)
-    "desk_max": 45.0,        # thickest desk
-    "jaw_t": 16.0,
-    "jaw_len": 42.0,
+    "desk_max": 50.0,        # gap between the tray and the jaw
+    "jaw_t": 18.0,
+    "jaw_len": 50.0,
     "gusset": 5.0,
-    "screw_y": 26.0,
-    "screw_d": 10.5,
-    "nut_af": 17.2,
-    "nut_depth": 8.0,
+    "screw_y": 28.0,
+    # printed clamp screw (M20 x 2.5, coarse enough to print well)
+    "thread_d": 20.0,
+    "pitch": 2.5,
+    "thread_clear": 0.25,    # radial clearance on each printed thread
+    "hole_d": 21.0,          # plain hole through the jaw floor
+    "nut_af": 30.0,          # printed nut, across flats
+    "nut_h": 12.0,
+    "pocket_clear": 0.3,     # nut pocket clearance
+    "knob_d": 44.0,
+    "knob_h": 14.0,
+    "shaft_len": 55.0,
+    "pin_d": 8.0,            # pin on the screw tip that holds the pad
+    "pin_h": 5.0,
+    "pad_d": 30.0,
+    "pad_h": 6.0,
+    "demo_desk": 30.0,       # desk thickness the screw is shown at
     # hook
     "hook_w": 24.0,
     "hook_stroke": 13.0,
@@ -331,18 +354,45 @@ def screw_center(p=PARAMS):
     return (p["clamp_x0"] + p["clamp_w"] / 2, p["screw_y"])
 
 
-def screw_shape(p=PARAMS):
-    cx, cy = screw_center(p)
-    r = p["screw_d"] / 2
+def circle_shape(c, r):
+    cx, cy = c
     return shape({"start": (cx + r, cy), "segs": [("A", (cx, cy + r), (cx - r, cy)),
                                                   ("A", (cx, cy - r), (cx + r, cy))]})
 
 
-def nut_shape(p=PARAMS):
-    cx, cy = screw_center(p)
-    R = p["nut_af"] / math.sqrt(3)
-    return shape(poly_path([(cx + R * math.cos(math.radians(30 + 60 * i)),
-                             cy + R * math.sin(math.radians(30 + 60 * i))) for i in range(6)]))
+def hex_shape(c, af):
+    """Hexagon with flats facing front and back."""
+    cx, cy = c
+    R = af / math.sqrt(3)
+    return shape(poly_path([(cx + R * math.cos(math.radians(60 * i)),
+                             cy + R * math.sin(math.radians(60 * i))) for i in range(6)]))
+
+
+def knob_shape(c, d, lobes=12, notch_r=3.5):
+    """Round knob with finger notches all round."""
+    cx, cy = c
+    R = d / 2
+    dl = 2 * math.asin(notch_r / (2 * R))
+    pt = lambda r, a: (cx + r * math.cos(a), cy + r * math.sin(a))
+    step = 2 * math.pi / lobes
+    start = pt(R, dl)
+    segs = []
+    for k in range(lobes):
+        t = k * step
+        segs.append(("A", pt(R, t + step / 2), pt(R, t + step - dl)))       # outer
+        segs.append(("A", pt(R - notch_r, t + step), pt(R, t + step + dl)))  # notch
+    segs[-1] = ("A", segs[-1][1], start)
+    return shape({"start": start, "segs": segs})
+
+
+def screw_levels(p=PARAMS):
+    """Z positions of the clamp parts, shown on a demo_desk thick desk."""
+    jaw_top = -p["desk_max"]
+    jaw_bottom = jaw_top - p["jaw_t"]
+    shaft_top = -p["demo_desk"] - p["pad_h"]
+    shaft_bottom = shaft_top - p["shaft_len"]
+    return dict(jaw_top=jaw_top, jaw_bottom=jaw_bottom, nut_bottom=jaw_top - p["nut_h"],
+                shaft_top=shaft_top, shaft_bottom=shaft_bottom, knob_bottom=shaft_bottom - p["knob_h"])
 
 
 def logo_place(p=PARAMS):
@@ -362,37 +412,70 @@ USER_PARAMS = [  # (Fusion name, PARAMS key, note)
     ("clampX0", "clamp_x0", "Clamp distance from the left side"),
     ("clampW", "clamp_w", "Clamp width"),
     ("hookW", "hook_w", "Bag hook width"),
-    ("nutDepth", "nut_depth", "M10 nut pocket depth"),
+    ("nutH", "nut_h", "Printed nut height (and its pocket depth)"),
+    ("knobH", "knob_h", "Screw knob height"),
+    ("shaftLen", "shaft_len", "Clamp screw length"),
+    ("padH", "pad_h", "Pressure pad thickness"),
     ("logoDepth", "logo_depth", "How far the logo stands out"),
 ]
 
 
+BODY_NAMES = {"clip": "VEXO Desk Clip", "nut": "Clamp Nut", "screw": "Clamp Screw", "pad": "Pressure Pad"}
+
+
 def STEPS(p=PARAMS):
     """Build order. plane: XY (extrude up Z) or YZ (extrude along +X).
+    op: new / join / cut on the named body, "thread" (modeled ISO thread on a
+    cylinder) or "logo" (the VEXO logo on the front face).
     dist / start: (Fusion expression, value in mm)."""
-    jaw_bottom = -(p["desk_max"] + p["jaw_t"])
+    z = screw_levels(p)
+    sc = screw_center(p)
+    bore_r = p["thread_d"] / 2 - 0.6134 * p["pitch"] + p["thread_clear"]   # tap-drill size
     hook_x0 = p["clamp_x0"] + (p["clamp_w"] - p["hook_w"]) / 2
     return [
-        dict(name="1 Tray", plane="XY", shapes=[tray_shape(p)], op="new", dist=("trayH", p["tray_h"])),
-        dict(name="2 Pen cup", plane="XY", shapes=[cup_shape(p)], op="join", dist=("cupH", p["cup_h"])),
-        dict(name="3 Pen pocket", plane="XY", shapes=[pocket_shape(p)], op="cut",
+        dict(name="1 Tray", body="clip", plane="XY", shapes=[tray_shape(p)], op="new", dist=("trayH", p["tray_h"])),
+        dict(name="2 Pen cup", body="clip", plane="XY", shapes=[cup_shape(p)], op="join", dist=("cupH", p["cup_h"])),
+        dict(name="3 Pen pocket", body="clip", plane="XY", shapes=[pocket_shape(p)], op="cut",
              dist=("cupH", p["cup_h"]), start=("floorT", p["floor_t"])),
-        dict(name="4 Divider fin", plane="YZ", shapes=[fin_profile(p)], op="join",
+        dict(name="4 Divider fin", body="clip", plane="YZ", shapes=[fin_profile(p)], op="join",
              dist=("finT", p["fin_t"]), start=("penX0 - finT", p["pen_x0"] - p["fin_t"])),
-        dict(name="5 Pen divider", plane="XY", shapes=[divider_shape(p)], op="join",
+        dict(name="5 Pen divider", body="clip", plane="XY", shapes=[divider_shape(p)], op="join",
              dist=("dividerH", p["divider_h"])),
-        dict(name="6 Phone slot", plane="YZ", shapes=[slot_profile(p)], op="cut",
+        dict(name="6 Phone slot", body="clip", plane="YZ", shapes=[slot_profile(p)], op="cut",
              dist=("slotLen", p["slot_len"]), start=("slotX0", p["slot_x0"])),
-        dict(name="7 Cable notch", plane="YZ", shapes=[notch_profile(p)], op="cut",
+        dict(name="7 Cable notch", body="clip", plane="YZ", shapes=[notch_profile(p)], op="cut",
              dist=(f"{p['notch_w']} mm", p["notch_w"]), start=(f"{p['notch_x0']} mm", p["notch_x0"])),
-        dict(name="8 Desk clamp", plane="YZ", shapes=[clamp_profile(p)], op="join",
+        dict(name="8 Desk clamp", body="clip", plane="YZ", shapes=[clamp_profile(p)], op="join",
              dist=("clampW", p["clamp_w"]), start=("clampX0", p["clamp_x0"])),
-        dict(name="9 Bag hook", plane="YZ", shapes=[hook_profile(p)], op="join",
+        dict(name="9 Bag hook", body="clip", plane="YZ", shapes=[hook_profile(p)], op="join",
              dist=("hookW", p["hook_w"]), start=("clampX0 + (clampW - hookW) / 2", hook_x0)),
-        dict(name="10 Screw hole", plane="XY", shapes=[screw_shape(p)], op="cut",
-             dist=(f"{p['jaw_t']} mm", p["jaw_t"]), start=(f"{jaw_bottom} mm", jaw_bottom)),
-        dict(name="11 Nut trap", plane="XY", shapes=[nut_shape(p)], op="cut",
-             dist=("nutDepth", p["nut_depth"]), start=(f"{jaw_bottom} mm", jaw_bottom)),
+        dict(name="10 Nut pocket", plane="XY", op="cut", body="clip",
+             shapes=[hex_shape(sc, p["nut_af"] + 2 * p["pocket_clear"])],
+             dist=("nutH + 1 mm", p["nut_h"] + 1), start=(f"{z['nut_bottom']} mm", z["nut_bottom"])),
+        dict(name="11 Screw hole", plane="XY", op="cut", body="clip", shapes=[circle_shape(sc, p["hole_d"] / 2)],
+             dist=(f"{p['jaw_t']} mm", p["jaw_t"]), start=(f"{z['jaw_bottom']} mm", z["jaw_bottom"])),
+        dict(name="12 VEXO logo", op="logo", body="clip"),
+        # ---- printed clamp screw set (separate bodies)
+        dict(name="13 Nut", plane="XY", op="new", body="nut", shapes=[hex_shape(sc, p["nut_af"])],
+             dist=("nutH", p["nut_h"]), start=(f"{z['nut_bottom']} mm", z["nut_bottom"])),
+        dict(name="14 Nut bore", plane="XY", op="cut", body="nut", shapes=[circle_shape(sc, bore_r)],
+             dist=("nutH", p["nut_h"]), start=(f"{z['nut_bottom']} mm", z["nut_bottom"])),
+        dict(name="15 Nut thread", op="thread", body="nut", internal=True, center=sc, radius=bore_r,
+             z0=z["nut_bottom"], length=p["nut_h"]),
+        dict(name="16 Knob", plane="XY", op="new", body="screw", shapes=[knob_shape(sc, p["knob_d"])],
+             dist=("knobH", p["knob_h"]), start=(f"{z['knob_bottom']} mm", z["knob_bottom"])),
+        dict(name="17 Screw shaft", plane="XY", op="join", body="screw",
+             shapes=[circle_shape(sc, p["thread_d"] / 2)],
+             dist=("shaftLen", p["shaft_len"]), start=(f"{z['shaft_bottom']} mm", z["shaft_bottom"])),
+        dict(name="18 Screw thread", op="thread", body="screw", internal=False, center=sc,
+             radius=p["thread_d"] / 2, z0=z["shaft_bottom"], length=p["shaft_len"]),
+        dict(name="19 Pad pin", plane="XY", op="join", body="screw", shapes=[circle_shape(sc, p["pin_d"] / 2)],
+             dist=(f"{p['pin_h']} mm", p["pin_h"]), start=(f"{z['shaft_top']} mm", z["shaft_top"])),
+        dict(name="20 Pad", plane="XY", op="new", body="pad", shapes=[circle_shape(sc, p["pad_d"] / 2)],
+             dist=("padH", p["pad_h"]), start=(f"{z['shaft_top']} mm", z["shaft_top"])),
+        dict(name="21 Pad socket", plane="XY", op="cut", body="pad",
+             shapes=[circle_shape(sc, p["pin_d"] / 2 + 0.2)],
+             dist=(f"{p['pin_h'] + 0.4} mm", p["pin_h"] + 0.4), start=(f"{z['shaft_top']} mm", z["shaft_top"])),
     ]
 
 
@@ -421,7 +504,7 @@ def run(context):
         p = PARAMS
         comp = design.rootComponent
         ext = comp.features.extrudeFeatures
-        state = {"body": None}
+        bodies = {}
 
         user = design.userParameters
         for name, key, note in USER_PARAMS:
@@ -470,7 +553,7 @@ def run(context):
                     draw_path(sk, hp, to3d)
                     holes.append(area(hp) * CM * CM)
             return sk, holes
-        def extrude(sk, holes, op, name, distance, start=None, axis=None):
+        def extrude(sk, holes, op, name, distance, start=None, axis=None, body="clip"):
             coll = adsk.core.ObjectCollection.create()
             for i in range(sk.profiles.count):
                 pr = sk.profiles.item(i)
@@ -489,29 +572,19 @@ def run(context):
             direction = (adsk.fusion.ExtentDirections.PositiveExtentDirection if sign > 0
                          else adsk.fusion.ExtentDirections.NegativeExtentDirection)
             inp.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(V.createByString(distance)), direction)
-            if state["body"] and op != NEW:
-                inp.participantBodies = [state["body"]]
+            if op != NEW and body in bodies:
+                inp.participantBodies = [bodies[body]]
             feat = ext.add(inp)
             feat.name = name
             if op == NEW:
-                state["body"] = feat.bodies.item(0)
-                state["body"].name = "VEXO Desk Clip"
+                bodies[body] = feat.bodies.item(0)
+                bodies[body].name = BODY_NAMES[body]
             return feat
 
         planes = {"XY": (comp.xYConstructionPlane, lambda uv: (uv[0], uv[1], 0.0), None),
                   "YZ": (comp.yZConstructionPlane, lambda uv: (0.0, uv[0], uv[1]), (1, 0, 0))}
-        for st in STEPS(p):
-            try:
-                plane, to3d, axis = planes[st["plane"]]
-                sk, holes = sketch(st["name"], plane, st["shapes"], to3d)
-                start = st.get("start")
-                extrude(sk, holes, OPS[st["op"]], st["name"].split(" ", 1)[1], st["dist"][0],
-                        start[0] if start else None, axis)
-            except Exception as e:
-                warnings.append(f"{st['name']}: {e}")
 
-        # 12. Logo, sketched on the front face of the pen cup
-        try:
+        def add_logo():
             cx, cz, h = logo_place(p)
             f = p["front_y"]
             hits = comp.findBRepUsingPoint(P3((cx, f, cz)),
@@ -525,12 +598,51 @@ def run(context):
                 for hp in sh["holes"]:
                     draw_path(sk, hp, to3d)
                     holes.append(area(hp) * CM * CM)
-            extrude(sk, holes, JOIN, "VEXO logo", "logoDepth", axis=(0, -1, 0))
-        except Exception as e:
-            warnings.append(f"12 VEXO logo: {e}")
+            extrude(sk, holes, JOIN, "VEXO logo", "logoDepth", axis=(0, -1, 0), body="clip")
+
+        def add_thread(st):
+            """Modeled ISO metric thread on the cylinder face of the bore / shaft."""
+            cx, cy = st["center"]
+            hits = comp.findBRepUsingPoint(P3((cx + st["radius"], cy, st["z0"] + st["length"] / 2)),
+                                           adsk.fusion.BRepEntityTypes.BRepFaceEntityType, 0.02, True)
+            face = None
+            for i in range(hits.count):
+                if hits.item(i).body == bodies[st["body"]]:
+                    face = hits.item(i)
+            if face is None:
+                raise RuntimeError("cylinder face not found")
+            tf = comp.features.threadFeatures
+            designation = f"M{p['thread_d']:g}x{p['pitch']:g}"
+            info = tf.createThreadInfo(st["internal"], "ISO Metric profile", designation,
+                                       "6H" if st["internal"] else "6g")
+            try:
+                ti = tf.createInput(face, info)
+            except Exception:
+                coll = adsk.core.ObjectCollection.create()
+                coll.add(face)
+                ti = tf.createInput(coll, info)
+            ti.isFullLength = True
+            ti.isModeled = True
+            feat = tf.add(ti)
+            feat.name = st["name"].split(" ", 1)[1]
+
+        for st in STEPS(p):
+            try:
+                if st["op"] == "logo":
+                    add_logo()
+                elif st["op"] == "thread":
+                    add_thread(st)
+                else:
+                    plane, to3d, axis = planes[st["plane"]]
+                    sk, holes = sketch(st["name"], plane, st["shapes"], to3d)
+                    start = st.get("start")
+                    extrude(sk, holes, OPS[st["op"]], st["name"].split(" ", 1)[1], st["dist"][0],
+                            start[0] if start else None, axis, st["body"])
+            except Exception as e:
+                warnings.append(f"{st['name']}: {e}")
 
         app.activeViewport.fit()
-        msg = ("VEXO desk clip built in 12 steps (see the timeline).\n"
+        msg = ("VEXO desk clip built in 21 steps (clip + printed nut, screw and pad) (see the timeline).\n"
                "Modify > Change Parameters to edit the sizes.\n"
                "File > Export > STL (or 3MF) to print.")
         if warnings:

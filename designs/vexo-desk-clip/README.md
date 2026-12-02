@@ -1,10 +1,16 @@
-# VEXO desk clip (v2)
+# VEXO desk clip
 
-One printed piece, shaped after the client's product images. It has a rounded
-tray that clamps to the front edge of a desk, a flat phone / iPad shelf with an
-angled slot, a tall curved divider fin, and a pen cup with a divider. Under
-the front is a clamp block with an M10 screw and a round J-hook for a bag. The
-VEXO logo stands out on the front of the pen cup.
+A desk clip shaped after the client's product images, made of four printed
+parts and no bought hardware:
+
+- **Clip:** a rounded tray with a phone / iPad slot, a curved divider fin, a
+  pen cup with a divider, the clamp block and a round J-hook for a bag. The
+  VEXO logo stands out on the front.
+- **Clamp screw:** M20 × 2.5 printed thread with a knurled knob. It comes up
+  from under the desk and tightens the clip.
+- **Nut:** printed, it drops into a hex pocket on top of the clamp jaw.
+- **Pressure pad:** sits on the screw tip and presses against the underside
+  of the desk.
 
 ![preview](preview.png)
 
@@ -12,55 +18,68 @@ VEXO logo stands out on the front of the pen cup.
 
 | File | Use |
 |---|---|
-| `VexoClip_Fusion.py` | Builds the model in Fusion, step by step, with editable parameters |
-| `vexo_desk_clip.step` | Solid model; Fusion File > Open brings it in as one body |
-| `vexo_desk_clip.stl` | Print-ready, lying on its left side |
-| `vexo_body.stl` + `vexo_logo.stl` | The same model in two parts, for a two-colour logo |
-| `generate.py` | Rebuilds the STEP and STL from the same steps as the Fusion script |
-| `vexo_render.*` | Renders the preview (three.js in Playwright) |
+| `VexoClip_Fusion.py` | Builds all four parts in Fusion in 21 timeline steps |
+| `vexo_desk_clip.step` | Everything assembled; Fusion File > Open |
+| `print/clip.stl` | Clip, lying on its left side, ready to slice |
+| `print/clip_body.stl` + `print/clip_logo.stl` | Clip in two parts, for a two-colour logo |
+| `print/screw.stl` | Screw, standing on its knob |
+| `print/nut.stl` | Nut, flat |
+| `print/pad.stl` | Pad, flat side down |
+| `generate.py` | Rebuilds the STEP and STL files from the Fusion script's geometry |
 
 ## Build it in Fusion
 
 1. File > New Design.
-2. Utilities > Add-Ins > **Scripts and Add-Ins** > **+** > *Script or add-in
-   from my computer*, then choose this folder.
+2. **UTILITIES** > Add-Ins > **Scripts and Add-Ins** > **+** > *Script or
+   add-in from my computer*, and choose this folder.
 3. Select **VexoClip_Fusion** and click **Run**.
-4. To print it: File > Export > STL or 3MF.
 
-| Step | What it makes |
+Or, in a Claude desktop chat with the Autodesk Fusion extension turned on,
+ask it to run `VexoClip_Fusion.py` in the open design.
+
+| Steps | Part |
 |---|---|
-| 1 Tray | 140 × 82 mm tray, 14 mm corner radius, 18 mm tall (the phone shelf) |
-| 2 Pen cup | Right side, 40 mm tall |
-| 3 Pen pocket | Hollows the cup, leaving a 4 mm floor and 3.5 mm walls |
-| 4 Divider fin | 8 mm fin between the shelf and the cup: 54 mm at the back, sweeping down at the front |
-| 5 Pen divider | Splits the cup into front and back pockets |
-| 6 Phone slot | 13 mm slot, 14 mm deep, leaning back 12°, for a phone or an iPad |
-| 7 Cable notch | Charging cable gap from the slot through the front |
-| 8 Desk clamp | C-block under the front, for desks up to 45 mm thick |
-| 9 Bag hook | Round J-hook: 13 mm thick, 24 mm wide, 24 mm gap for the strap |
-| 10 Screw hole | Ø10.5 mm for an M10 screw |
-| 11 Nut trap | Hex pocket for an M10 nut, from below |
-| 12 VEXO logo | 0.8 mm raised on the front of the pen cup |
+| 1 Tray, 2 Pen cup, 3 Pen pocket, 4 Divider fin, 5 Pen divider | Tray, cup and fin |
+| 6 Phone slot, 7 Cable notch | 13 mm slot leaning back 12°, plus a cable gap |
+| 8 Desk clamp, 9 Bag hook | C-clamp block and round J-hook |
+| 10 Nut pocket, 11 Screw hole | Hex pocket on top of the jaw, Ø21 mm hole through it |
+| 12 VEXO logo | Logo on the front of the pen cup, 0.8 mm raised |
+| 13 Nut, 14 Nut bore, 15 Nut thread | M20 × 2.5 nut, 30 mm across flats, 12 mm tall |
+| 16 Knob, 17 Screw shaft, 18 Screw thread, 19 Pad pin | Ø44 mm knob, 55 mm threaded shaft |
+| 20 Pad, 21 Pad socket | Ø30 mm pad |
 
-**Modify > Change Parameters**: `trayH`, `cupH`, `floorT`, `finT`, `penX0`,
-`dividerH`, `slotX0`, `slotLen`, `clampX0`, `clampW`, `hookW`, `nutDepth` and
-`logoDepth` drive the extrusions. The outlines inside the sketches are drawn
-to fit the starting sizes; edit a sketch to reshape it.
+Sizes are in **Modify > Change Parameters**: `trayH`, `cupH`, `floorT`,
+`finT`, `penX0`, `dividerH`, `slotX0`, `slotLen`, `clampX0`, `clampW`,
+`hookW`, `nutH`, `knobH`, `shaftLen`, `padH`, `logoDepth`.
 
-## Hardware
+Fusion's threads follow the ISO size (6H / 6g), which can be tight for a
+printer. Print from the STL files in `print/`, which have 0.25 mm extra room
+on each thread. If you export from Fusion instead, scale the nut to 101%.
 
-- M10 × 60 clamp screw with a knob, and an M10 nut pressed into the nut trap.
-- A rubber pad on the screw tip, and felt under the tray.
-- An optional anti-slip pad in the phone slot.
+## Fitting
 
-## Print
+1. Drop the nut into the hex pocket on top of the jaw.
+2. Slide the clip onto the desk edge. It fits desks up to about 44 mm thick.
+3. Screw the knob up from below, put the pad on the screw tip, and tighten by
+   hand.
+4. A felt or rubber pad under the tray and on the pad protects the desk.
 
-- **PETG** (or ASA). Avoid PLA: it creeps under a bag hanging on it all day.
-- Print `vexo_desk_clip.stl` as it is, lying on its left side. That way the
-  layers run along the clamp and the hook, which is the strong direction.
-- 0.2 mm layers, 6 walls, 40% gyroid infill, supports from the build plate.
-- About 290 cm³ of solid volume; roughly 200 to 250 g of filament.
-- Two-colour logo: load `vexo_body.stl` and `vexo_logo.stl` together as one
-  object with two parts, and give the logo silver filament.
+## Print settings
 
-Size: 140 wide × 115 deep × 153 mm tall (58 above the desk, 95 below).
+| Part | Orientation | Settings |
+|---|---|---|
+| Clip | As in the STL, on its left side | PETG, 0.2 mm, 6 walls, 40% gyroid, supports on build plate |
+| Screw | Standing on the knob | PETG, 0.16 mm, 4 walls, 40% infill, no supports |
+| Nut | Flat | PETG, 0.16 mm, 4 walls, 40% infill, no supports |
+| Pad | Flat side down | PETG or TPU, no supports |
+
+Use PETG (or ASA) rather than PLA. PLA slowly bends under a bag that hangs on
+it all day. Printing the clip on its side runs the layers along the clamp and
+the hook, which is their strong direction. The screw and nut print upright so
+the threads come out clean.
+
+Approximate material: clip 295 cm³, screw 32 cm³, nut 5 cm³, pad 4 cm³ of
+solid volume (about 220 to 260 g with the settings above).
+
+Size: 140 wide × 115 deep; 58 mm above the desk, and the hook and knob hang
+about 105 mm below the desk top.

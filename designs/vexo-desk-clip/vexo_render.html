@@ -17,9 +17,9 @@ const add=(f,c,m,rough)=>new Promise(res=>L.load(f,geo=>{geo.computeVertexNormal
  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:rough}));
  mesh.castShadow=mesh.receiveShadow=true; g.add(mesh); res();}));
 // desk: top at z=0, front edge y=0, 32 mm thick
-const desk=new THREE.Mesh(new THREE.BoxGeometry(420,300,32),new THREE.MeshStandardMaterial({color:0xb98a5a,roughness:0.7}));
-desk.position.set(70,150,-16); desk.receiveShadow=desk.castShadow=true; g.add(desk);
-await add('body.stl',0x34373d,0.35,0.45); await add('logo.stl',0xd8d8dc,0.9,0.25);
+const desk=new THREE.Mesh(new THREE.BoxGeometry(420,300,30),new THREE.MeshStandardMaterial({color:0xb98a5a,roughness:0.7}));
+desk.position.set(70,150,-15); desk.receiveShadow=desk.castShadow=true; g.add(desk);
+await add('body.stl',0x34373d,0.35,0.45); await add('logo.stl',0xd8d8dc,0.9,0.25); await add('nut.stl',0x8d9096,0.6,0.35); await add('screw.stl',0x18191b,0.1,0.6);
 const cam=new THREE.PerspectiveCamera(30,W/H,1,5000);
 const out=[];
 for(const v of views){cam.position.set(...v.pos); cam.lookAt(...v.at); r.render(s,cam); out.push(r.domElement.toDataURL('image/png'));}
