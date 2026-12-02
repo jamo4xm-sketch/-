@@ -39,9 +39,16 @@ P = {
     # phone zone (front left), cut down to low_h; the pen area wraps round it
     "zone_x1": 70.0, "zone_y1": 9.0, "zone_r": 10.0, "low_h": 18.0,
     "divider_h": 27.0,
-    # phone slot (recess) in the shelf
-    "slot_x0": 5.0, "slot_x1": 65.0, "slot_y": -14.0, "slot_w": 13.0, "slot_floor": 6.0,
-    "slot_tilt": 15.0,
+    # phone groove (recess) and the sloped support behind it
+    "lean_deg": 18.0,        # phone leans back 18 deg from vertical (72 deg from the desk)
+    "groove_w": 15.0,        # fits any phone, even in a thick case
+    "groove_floor": 10.0,    # 8 mm deep below the shelf
+    "groove_x0": -5.0,       # open through the left side: any phone width fits
+    "groove_x1": 66.0,
+    "lead_in": 2.5,          # rounded flare on the front edge for easy in and out
+    "support_x0": 6.0, "support_x1": 64.0,
+    "support_top": 1.5,      # rounded top edge of the support, in front of the wall
+    "slot_y": -15.0, "slot_floor": 10.0,
     "notch_x0": 29.0, "notch_w": 12.0,
     # logo inlay
     "logo_h": 7.0, "logo_z": 25.0, "logo_cx": 99.0, "logo_depth": 0.8,
@@ -136,14 +143,36 @@ def pen_divider():
     return d.faces(">Z").edges().fillet(1.2)
 
 
-def phone_slot():
-    """Recess for the phone: an angled slot in the shelf, leaning back so the phone rests
-    on the curved wall behind it."""
-    y0, w, zf = P["slot_y"], P["slot_w"], P["slot_floor"]
-    top = P["low_h"] + 6
-    d = (top - zf) * math.tan(math.radians(P["slot_tilt"]))
-    prof = yz(P["slot_x0"]).polyline([(y0, zf), (y0 + w, zf), (y0 + w + d, top), (y0 + d, top)]).close()
-    return prof.extrude(P["slot_x1"] - P["slot_x0"])
+def _plane_y(z):
+    """Y of the phone support plane at height z (leans back by lean_deg from vertical)."""
+    t = math.tan(math.radians(P["lean_deg"]))
+    return P["zone_y1"] - P["support_top"] - (P["tub_h"] - z) * t
+
+
+def phone_groove():
+    """Wide groove for the bottom edge of the phone: open on the left so any width fits,
+    flat floor, back face on the support plane, rounded lead-in on the front edge."""
+    zf, top = P["groove_floor"], P["low_h"]
+    ys = _plane_y(zf)
+    yf = ys - P["groove_w"]
+    lead = P["lead_in"]
+    hi = top + 8
+    pts = [(yf, zf), (ys, zf), (_plane_y(hi), hi), (yf - lead, hi), (yf - lead, top), (yf, top - lead)]
+    prof = G.rounded_poly(pts, [2.0, 2.0, 0, 0, 0, 1.5])
+    return path_solid(cq.Plane(origin=(P["groove_x0"], 0, 0), xDir=(0, 1, 0), normal=(1, 0, 0)),
+                      prof, P["groove_x1"] - P["groove_x0"])
+
+
+def phone_support():
+    """Sloped face the phone leans on: fills from the support plane back to the curved
+    wall, so the lean angle is the same for every phone and case."""
+    lo, hi = P["low_h"], P["tub_h"]
+    y_wall = P["zone_y1"] + 0.5
+    pts = [(_plane_y(lo - 1), lo - 1), (y_wall, lo - 1), (y_wall, hi), (_plane_y(hi), hi)]
+    prof = G.rounded_poly(pts, [0, 0, 0, 1.0])
+    s = path_solid(cq.Plane(origin=(P["support_x0"], 0, 0), xDir=(0, 1, 0), normal=(1, 0, 0)),
+                   prof, P["support_x1"] - P["support_x0"])
+    return s
 
 
 def notch():
@@ -295,7 +324,8 @@ def screw_set():
 # ------------------------------------------------------------------ build
 def build():
     body = tub().union(clamp()).union(hook()).union(pen_divider())
-    body = body.cut(phone_slot()).cut(notch()).cut(groove())
+    body = body.union(phone_support())
+    body = body.cut(phone_groove()).cut(notch()).cut(groove())
     # nut pocket on top of the jaw and the screw hole through the jaw floor
     z = levels()
     cx, cy = screw_c()

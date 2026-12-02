@@ -4,8 +4,12 @@ A softer, more polished version of the clip, close to the client's product
 images:
 
 - **Layout like the image:** one rounded tub. The phone stands in a recess
-  (an angled slot, 13 mm wide, leaning back 15°) at the front left, and leans
-  on a curved wall behind it. The pen area is an L that wraps round the right
+  at the front left. Its bottom edge sits in a 15 mm groove, 8 mm deep, that
+  takes any phone, even in a thick case. The groove is open through the left
+  side, so wide phones fit, and its front edge has a rounded lead-in, so the
+  phone drops in and lifts out easily. Behind it, a flat sloped support face
+  sets the lean at 18° from vertical (72° from the desk), whatever the phone's
+  thickness. The pen area is an L that wraps round the right
   side and behind the phone. Nothing sticks out above or beyond the tub.
 - **Details:** the front-left zone drops to 18 mm with smooth curved
   transitions into the 40 mm walls. There is a fine groove all round the
