@@ -12,7 +12,11 @@ images:
   (70° from the desk), whatever the phone's thickness. The phone's weight
   sits behind the groove's front edge, so it cannot tip forward, and the
   10 mm deep groove stops the bottom sliding out. The pen area is an L that
-  wraps round the right side and behind the phone. Nothing sticks out above
+  wraps round the right side and behind the phone.
+- **Deep pen well:** the front of the tub overhangs the desk edge by 42 mm.
+  On the right, beside the clamp, the front pen pocket carries on down
+  60 mm below the desk top, so pens stand in a well 100 mm deep (44 × 33 mm
+  inside) and do not fall over. The rest of the tub stays open as before. Nothing sticks out above
   or beyond the tub.
 - **Details:** the front-left zone drops to 18 mm with smooth curved
   transitions into the 40 mm walls. There is a fine groove all round the
@@ -50,7 +54,7 @@ Ready-made files are in `print/`, all checked watertight:
 | `nut.stl` | Flat | PETG, 0.16 mm, no supports |
 | `pad.stl` | Flat side down | PETG or TPU |
 
-Size: 165 wide × 116 deep. The tub stands 40 mm above the desk; the hook
+Size: 165 wide × 82 deep (42 mm of it in front of the desk edge). The tub stands 40 mm above the desk; the hook
 and knob hang about 107 mm below the desk top. It fits desks up to about
 44 mm thick. Solid volume is 260 cm³ for the clip (about 200 to 240 g with
 the settings above).

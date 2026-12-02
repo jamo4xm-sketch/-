@@ -26,7 +26,7 @@ await add('body.stl',0x34373d,0.35,0.45); await add('logo.stl',0xe4e6ea,0.25,0.3
  body.position.set(0,4,80); body.castShadow=true; ph.add(body);
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(72,152),new THREE.MeshStandardMaterial({color:0x1d2a44,emissive:0x0b1222,roughness:0.15}));
  scr.rotation.x=Math.PI/2; scr.position.set(0,-0.05,80); ph.add(scr);
- ph.rotation.x=t; ph.position.set(48,-7.67,10.74); g.add(ph); window.__ph=ph;}
+ ph.rotation.x=t; ph.position.set(48,-27.67,10.74); g.add(ph); window.__ph=ph;}
 const cam=new THREE.PerspectiveCamera(30,W/H,1,5000);
 const out=[];
 for(const v of views){if(window.__ph) window.__ph.visible = v.phone!==false; cam.position.set(...v.pos); cam.lookAt(...v.at); r.render(s,cam); out.push(r.domElement.toDataURL('image/png'));}

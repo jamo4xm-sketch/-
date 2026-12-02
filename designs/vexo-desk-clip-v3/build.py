@@ -33,11 +33,11 @@ _spec.loader.exec_module(G)          # 2D helpers and the VEXO logo outlines
 
 P = {
     # tub
-    "x0": 0.0, "x1": 165.0, "front": -22.0, "back": 60.0, "plan_r": 18.0,
+    "x0": 0.0, "x1": 165.0, "front": -42.0, "back": 40.0, "plan_r": 18.0,
     "tub_h": 40.0, "rim_r": 2.2, "wall": 3.4, "floor": 4.0, "floor_r": 3.0,
     "groove_z": 9.0,
     # phone zone (front left), cut down to low_h; the pen area wraps round it
-    "zone_x1": 98.0, "zone_y1": 13.0, "zone_r": 10.0, "low_h": 18.0,
+    "zone_x1": 98.0, "zone_y1": -7.0, "zone_r": 10.0, "low_h": 18.0,
     "divider_h": 27.0,
     # phone groove (recess) and the sloped support behind it
     "lean_deg": 20.0,        # phone leans back 20 deg from vertical (70 deg from the desk)
@@ -48,8 +48,10 @@ P = {
     "lead_in": 2.5,          # rounded flare on the front edge for easy in and out
     "support_x0": 6.0, "support_x1": 92.0,
     "support_top": 1.5,      # rounded top edge of the support, in front of the wall
-    "slot_y": -15.0, "slot_floor": 8.0,
+    "slot_y": -35.0, "slot_floor": 8.0,
     "notch_x0": 40.0, "notch_w": 12.0,
+    # deep pen well hanging off the front of the desk, right of the clamp
+    "cup_x0": 114.0, "cup_back": -2.0, "cup_bottom": -60.0,
     # logo inlay
     "logo_h": 7.0, "logo_z": 25.0, "logo_cx": 131.0, "logo_depth": 0.8,
     # clamp
@@ -134,6 +136,34 @@ def tub():
     except Exception:
         pass
     return body
+
+
+def pen_well():
+    """Deep pen well: the front-right corner of the tub carries on down past the desk top,
+    in front of the desk edge, so pens stand 100 mm deep. Returns (solid, inside cut)."""
+    f, b, w = P["front"], P["back"], P["wall"]
+    x0, yb, zb = P["cup_x0"], P["cup_back"], P["cup_bottom"]
+    keep = cq.Workplane("XY").box(P["x1"] - x0 + 2, yb - f + 2, 200).translate(
+        ((x0 + P["x1"] + 2) / 2, (f - 2 + yb) / 2, 0))
+    outer = rrect(P["x0"], f, P["x1"], b, P["plan_r"], zb, 2.0 - zb).intersect(keep)
+    for sel in ("|Z and <X", "|Z and >Y"):
+        try:
+            outer = outer.edges(sel).fillet(6.0)
+        except Exception:
+            pass
+    try:
+        outer = outer.faces("<Z").edges().fillet(4.0)
+    except Exception:
+        pass
+    keep_in = cq.Workplane("XY").box(P["x1"] - (x0 + w), (yb - w) - (f - 2), 200).translate(
+        ((x0 + w + P["x1"]) / 2, (f - 2 + yb - w) / 2, 0))
+    inner = rrect(P["x0"] + w, f + w, P["x1"] - w, b - w, P["plan_r"] - w, zb + P["floor"],
+                  P["floor"] + 2 - zb).intersect(keep_in)
+    try:
+        inner = inner.faces("<Z").edges().fillet(P["floor_r"])
+    except Exception:
+        pass
+    return outer, inner
 
 
 def pen_divider():
@@ -324,6 +354,8 @@ def screw_set():
 # ------------------------------------------------------------------ build
 def build():
     body = tub().union(clamp()).union(hook()).union(pen_divider())
+    well, well_in = pen_well()
+    body = body.union(well).cut(well_in)
     body = body.union(phone_support())
     body = body.cut(phone_groove()).cut(notch()).cut(groove())
     # nut pocket on top of the jaw and the screw hole through the jaw floor
