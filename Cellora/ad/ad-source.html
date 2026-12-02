@@ -1,0 +1,70 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3836;--deep2:#0b2b2a;--teal:#2bb3a8;--sand:#d9b26f;--cream:#f6f1e7;--ink:#14201f}
+*{box-sizing:border-box;margin:0}
+body{background:#222}
+.p{width:1080px;height:var(--h);background:var(--deep);color:#fff;font-family:"Readex Pro",sans-serif;position:relative;overflow:hidden;padding:84px 84px 0}
+.p::before{content:"";position:absolute;inset:auto -260px -300px auto;width:900px;height:900px;border-radius:50%;background:var(--deep2)}
+.top{display:flex;justify-content:space-between;align-items:center;position:relative}
+.tag{border:2px solid var(--teal);color:var(--teal);border-radius:999px;padding:10px 26px;font-size:28px;font-weight:500}
+.brand{font:700 40px Inter,sans-serif;letter-spacing:-1px;direction:ltr;color:#fff}
+h1{position:relative;font-size:var(--hs);line-height:1.08;font-weight:700;margin-top:var(--hm);letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--sand)}
+.sub{position:relative;font-size:34px;line-height:1.5;color:#cfe3e0;margin-top:26px;max-width:620px}
+.badge{position:absolute;left:var(--bx);top:var(--by);width:360px;transform:rotate(-7deg);transform-origin:top center}
+.who{position:relative;margin-top:var(--wm)}
+.who h2{font-size:34px;font-weight:600;color:var(--teal);margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:14px}
+.chips span{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 24px;font-size:30px}
+.chips span.any{background:var(--teal);border-color:var(--teal);color:var(--ink);font-weight:600}
+.must{position:relative;margin-top:36px;background:var(--cream);color:var(--ink);border-radius:24px;padding:26px 34px;display:flex;gap:22px;align-items:center}
+.must b{font-size:40px;font-weight:700;white-space:nowrap}
+.must span{font-size:29px;line-height:1.45;color:#3c4a48}
+.gets{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.gets div{border-top:3px solid var(--sand);padding-top:14px;font-size:27px;line-height:1.4;color:#e6efed}
+.gets div b{display:block;font-size:31px;color:#fff;margin-bottom:4px}
+.cta{position:absolute;left:0;right:0;bottom:0;background:var(--sand);color:var(--ink);padding:34px 84px;display:flex;justify-content:space-between;align-items:center}
+.cta b{font-size:46px;font-weight:700}
+.cta span{font-size:32px;font-weight:600}.cta span i{font-style:normal;direction:ltr;unicode-bidi:isolate}
+.post{--h:1350px;--hs:90px;--hm:64px;--bx:64px;--by:200px;--wm:64px}
+.post .badge{width:300px}
+.post .sub{max-width:500px;font-size:31px}
+.post .gets div{font-size:26px}
+.story{--h:1920px;--hs:118px;--hm:450px;--bx:390px;--by:30px;--wm:80px;padding-top:110px}
+.story .badge{width:300px}
+.story .top{position:absolute;top:110px;left:84px;right:84px;z-index:2}
+.story .sub{max-width:none}
+.story .gets{margin-top:56px}
+.story .cta{padding:50px 84px 70px}
+</style></head><body>
+<template id="badge"><svg viewBox="0 0 360 520" class="badge">
+ <path d="M150 0 L170 120 M210 0 L190 120" stroke="#2bb3a8" stroke-width="22" stroke-linecap="round"/>
+ <rect x="150" y="104" width="60" height="44" rx="10" fill="#9fb4b1"/>
+ <rect x="6" y="130" width="348" height="384" rx="30" fill="#0a2423" opacity=".5" transform="translate(10 12)"/>
+ <rect x="6" y="130" width="348" height="384" rx="30" fill="#f6f1e7"/>
+ <path d="M6 160 a30 30 0 0 1 30 -30 h288 a30 30 0 0 1 30 30 v60 h-348z" fill="#2bb3a8"/>
+ <rect x="150" y="146" width="60" height="12" rx="6" fill="#0f3836" opacity=".35"/>
+ <text x="180" y="204" text-anchor="middle" font-family="Inter" font-weight="700" font-size="30" fill="#0f3836" letter-spacing="1">CELLORA</text>
+ <circle cx="180" cy="292" r="58" fill="#e3dccd"/>
+ <text x="180" y="318" text-anchor="middle" font-family="Readex Pro" font-weight="700" font-size="76" fill="#d9b26f">؟</text>
+ <text x="180" y="400" text-anchor="middle" font-family="Readex Pro" font-weight="700" font-size="40" fill="#14201f">اسمك هنا</text>
+ <text x="180" y="446" text-anchor="middle" font-family="Readex Pro" font-weight="500" font-size="26" fill="#5b6b69">عضو مؤسس</text>
+ <rect x="110" y="468" width="140" height="10" rx="5" fill="#d9b26f"/>
+</svg></template>
+<template id="body">
+ <div class="top"><span class="tag">شركة طلابية</span><span class="brand">cellora</span></div>
+ __BADGE__
+ <h1>شركتنا تبدأ<br><em>وينقصها أنت</em></h1>
+ <p class="sub">نبني شركة طلابية من الصفر، بمنتج حقيقي من سعف النخيل العُماني.</p>
+ <div class="who"><h2>نبحث عن طلبة من كل التخصصات</h2>
+  <div class="chips"><span>برمجة وحاسوب</span><span>تصميم</span><span>تسويق</span><span>علوم وكيمياء</span><span>إدارة ومالية</span><span class="any">وأي تخصص ثاني</span></div></div>
+ <div class="must"><b>الشرط الوحيد</b><span>تكون جاد وملتزم، يعتمد عليك الفريق، وعندك رغبة حقيقية تشارك.</span></div>
+ <div class="gets"><div><b>خبرة حقيقية</b>تشتغل في شركة فعلية</div><div><b>دورك واضح</b>مهمة تناسب مهاراتك</div><div><b>إنجاز في سيرتك</b>مشروع تفتخر فيه</div></div>
+ <div class="cta"><b>انضموا لنا</b><span>__CONTACT__</span></div>
+</template>
+<div class="p post" id="post"></div><div style="height:40px"></div><div class="p story" id="story"></div>
+<script>
+const body=document.getElementById('body').innerHTML.replace('__BADGE__',document.getElementById('badge').innerHTML).replace('__CONTACT__',new URLSearchParams(location.search).get('c')||'واتساب: <i>9XXX XXXX</i>');
+post.innerHTML=body;story.innerHTML=body;
+</script></body></html>
