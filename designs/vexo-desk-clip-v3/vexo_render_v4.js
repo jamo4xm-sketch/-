@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 (async()=>{const dir=process.argv[2];const views=JSON.parse(process.argv[3]);
-fs.copyFileSync(__dirname+'/vexo_render_v3.html',dir+'/r.html');
+fs.copyFileSync(__dirname+'/vexo_render_v4.html',dir+'/r.html');
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--allow-file-access-from-files']});
 const p=await b.newPage();p.on('console',m=>console.log(m.text()));p.on('pageerror',e=>console.log(e));
 await p.goto('file://'+dir+'/r.html#'+encodeURIComponent(JSON.stringify(views)));

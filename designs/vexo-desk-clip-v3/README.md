@@ -3,12 +3,14 @@
 A softer, more polished version of the clip, close to the client's product
 images:
 
-- **Phone / iPad rest:** a curved back panel with a rounded top, side edges
-  rounded off, and a foot that flares into the shelf.
-- **Front lip:** a fully rounded top, flush with the tray front, with a
-  U-shaped cable notch and a shallow recess on the ledge for an anti-slip pad.
-- **Tray and pen cup:** 20 mm corner radius in plan, every top edge rounded, a
-  bullnose rim on the cup, and rounded pocket floors.
+- **Layout like the image:** one rounded tub. The phone stands in a recess
+  (an angled slot, 13 mm wide, leaning back 15°) at the front left, and leans
+  on a curved wall behind it. The pen area is an L that wraps round the right
+  side and behind the phone. Nothing sticks out above or beyond the tub.
+- **Details:** the front-left zone drops to 18 mm with smooth curved
+  transitions into the 40 mm walls. There is a fine groove all round the
+  outside, rounded rims, rounded pocket floors, a U-shaped cable notch, and a
+  short divider between the front pen pocket and the back area.
 - **Hook:** a strong flat J, 14 mm thick and 28 mm wide (thicker than v2), with a round tip and every edge rounded off. Printed on its side, the layers run along the hook, so it carries a bag.
 - **Clamp block:** rounded edges.
 - **Logo:** VEXO inlay sitting flush with the cup front, printed in a second
@@ -41,7 +43,7 @@ Ready-made files are in `print/`, all checked watertight:
 | `nut.stl` | Flat | PETG, 0.16 mm, no supports |
 | `pad.stl` | Flat side down | PETG or TPU |
 
-Size: 140 wide × 118 deep. The back rest stands 69 mm above the desk; the hook
+Size: 140 wide × 118 deep. The tub stands 40 mm above the desk; the hook
 and knob hang about 107 mm below the desk top. It fits desks up to about
-44 mm thick. Solid volume is 330 cm³ for the clip (about 240 to 280 g with
+44 mm thick. Solid volume is 260 cm³ for the clip (about 200 to 240 g with
 the settings above).

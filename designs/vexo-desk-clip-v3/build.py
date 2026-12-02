@@ -9,7 +9,8 @@ Writes:
   print/*.stl           print-ready parts (clip, logo inlay, screw, nut, pad)
 
 Parts (all printed, no bought hardware):
-  clip    tray, curved phone / iPad rest, front lip, pen cup, clamp block, strong J-hook
+  clip    rounded tub: phone recess at the front left leaning on a curved wall,
+          L-shaped pen area wrapping behind it, clamp block, strong J-hook
   logo    VEXO inlay, flush with the front of the pen cup (second colour)
   screw   M20 x 2.5 printed screw with a knurled knob, from under the desk
   nut     printed M20 nut, drops into a hex pocket on top of the clamp jaw
@@ -31,18 +32,19 @@ G = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(G)          # 2D helpers and the VEXO logo outlines
 
 P = {
-    # body
-    "x0": 0.0, "x1": 140.0, "front": -22.0, "back": 60.0, "plan_r": 20.0,
-    "tray_h": 14.0, "tray_top_r": 4.0,
-    # pen cup
-    "cup_x0": 74.0, "cup_h": 46.0, "cup_r": 16.0, "cup_top_r": 2.6, "wall": 3.2,
-    "floor": 4.0, "floor_r": 3.0, "divider_y": 20.0, "divider_h": 30.0,
-    # phone / iPad stand
-    "rest_x0": 6.0, "rest_x1": 75.5, "rest_edge_r": 3.0,
-    "lip_x0": 8.0, "lip_x1": 72.0, "lip_back": -15.0, "lip_top": 21.0,
-    "notch_x0": 34.0, "notch_w": 12.0,
+    # tub
+    "x0": 0.0, "x1": 140.0, "front": -22.0, "back": 60.0, "plan_r": 18.0,
+    "tub_h": 40.0, "rim_r": 2.2, "wall": 3.4, "floor": 4.0, "floor_r": 3.0,
+    "groove_z": 9.0,
+    # phone zone (front left), cut down to low_h; the pen area wraps round it
+    "zone_x1": 70.0, "zone_y1": 9.0, "zone_r": 10.0, "low_h": 18.0,
+    "divider_h": 27.0,
+    # phone slot (recess) in the shelf
+    "slot_x0": 5.0, "slot_x1": 65.0, "slot_y": -14.0, "slot_w": 13.0, "slot_floor": 6.0,
+    "slot_tilt": 15.0,
+    "notch_x0": 29.0, "notch_w": 12.0,
     # logo inlay
-    "logo_h": 7.0, "logo_z": 26.0, "logo_depth": 0.8,
+    "logo_h": 7.0, "logo_z": 25.0, "logo_cx": 99.0, "logo_depth": 0.8,
     # clamp
     "clamp_x0": 40.0, "clamp_w": 56.0, "spine_front": -18.0, "desk_max": 50.0,
     "jaw_t": 18.0, "jaw_len": 50.0, "screw_y": 28.0, "clamp_edge_r": 3.0,
@@ -74,64 +76,91 @@ def path_solid(plane, path, dist):
     return wp.close().extrude(dist)
 
 
-# ------------------------------------------------------------------ tray and cup
-def tray():
-    t = rrect(P["x0"], P["front"], P["x1"], P["back"], P["plan_r"], 0, P["tray_h"])
-    return t.faces(">Z").edges().fillet(P["tray_top_r"]).faces("<Z").edges().fillet(1.0)
+# ------------------------------------------------------------------ tub (like the image)
+def _fillet_edges_near(w, pts, r):
+    """Fillet the edges whose centres are nearest to each point in pts."""
+    edges = w.edges().vals()
+    pick = []
+    for q in pts:
+        e = min(edges, key=lambda e: (e.Center() - cq.Vector(*q)).Length)
+        pick.append(e)
+    return w.newObject(pick).fillet(r)
 
 
-def cup():
-    c = rrect(P["cup_x0"], P["front"], P["x1"], P["back"], P["cup_r"], 0, P["cup_h"])
-    c = c.faces(">Z").edges().fillet(P["cup_top_r"])
+def phone_zone_tool(grow=0.0, z0=None):
+    """Box over the front-left phone zone; inside corner rounded (plan) by zone_r + grow."""
+    px, py = P["zone_x1"] + grow, P["zone_y1"] + grow
+    z0 = P["low_h"] if z0 is None else z0
+    t = cq.Workplane("XY").box(px + 20, py + 50, P["tub_h"] + 20 - z0).translate(
+        ((px - 20) / 2, (py - 50) / 2, z0 + (P["tub_h"] + 20 - z0) / 2))
+    return t, (px, py, z0)
+
+
+def tub():
+    """One rounded tub. The front-left phone zone is cut down to low_h with soft curved
+    transitions; what stays tall is the L-shaped pen area wrapping round behind it."""
+    H, f, b = P["tub_h"], P["front"], P["back"]
+    body = rrect(P["x0"], f, P["x1"], b, P["plan_r"], 0, H)
+    body = body.faces(">Z").edges().fillet(P["rim_r"]).faces("<Z").edges().fillet(1.0)
+    # lower the phone zone; round the three tool edges at the inside corner so the wall
+    # sweeps down in a smooth curve (the "wave" in the image)
+    tool, (px, py, z0) = phone_zone_tool()
+    zr = P["zone_r"]
+    tool = _fillet_edges_near(tool, [(px, (py - 50 + py) / 2 - 10, z0), ((px - 20 + px) / 2 - 10, py, z0),
+                                     (px, py, z0 + 10)], zr)
+    body = body.cut(tool)
+    # L-shaped pen pocket: tub interior minus the phone zone grown by the wall thickness
     w = P["wall"]
-    pocket = rrect(P["cup_x0"] + w, P["front"] + w, P["x1"] - w, P["back"] - w, P["cup_r"] - w,
-                   P["floor"], P["cup_h"] + 5)
-    pocket = pocket.faces("<Z").edges().fillet(P["floor_r"])
-    return c, pocket
+    inner = rrect(P["x0"] + w, f + w, P["x1"] - w, b - w, P["plan_r"] - w, P["floor"], H + 5)
+    excl, (ex, ey, _) = phone_zone_tool(grow=w, z0=P["floor"] - 1)
+    excl = _fillet_edges_near(excl, [(ex, ey, H / 2)], zr + w)
+    pocket = inner.cut(excl)
+    try:
+        pocket = pocket.faces("<Z").edges().fillet(P["floor_r"])
+    except Exception:
+        pass
+    body = body.cut(pocket)
+    # soften the top edges of the walls (rim of the L wall and the pen pocket)
+    try:
+        top = [e for e in body.edges().vals() if abs(e.Center().z - H) < 0.6 and e.geomType() != "BSPLINE"]
+        body = body.newObject(top).fillet(0.9)
+    except Exception:
+        pass
+    return body
 
 
-def divider():
-    d = rrect(P["cup_x0"] + 1, P["divider_y"], P["x1"] - 1, P["divider_y"] + 3, 1.4, 0, P["divider_h"])
+def pen_divider():
+    """Short divider: pens at the front right, bigger things in the back."""
+    y = P["zone_y1"] + P["wall"]
+    d = rrect(P["zone_x1"] + P["wall"] - 1, y, P["x1"] - 1, y + 3, 1.4, 0, P["divider_h"])
     return d.faces(">Z").edges().fillet(1.2)
 
 
-# ------------------------------------------------------------------ phone stand
-def rest():
-    """Curved back panel: a smooth spline profile (Y, Z), leaning back like the image,
-    with a rounded top and a flared foot; extruded across the shelf, side edges rounded."""
-    pts = [(1.0, 32.0), (7.0, 50.0), (12.0, 63.0), (16.0, 68.5), (20.0, 67.0),
-           (22.0, 60.0), (17.0, 46.0), (12.5, 32.0), (14.0, 21.0)]
-    prof = (yz(P["rest_x0"]).moveTo(-3.0, 8.0).lineTo(-3.0, 14.0)
-            .spline(pts + [(26.0, 14.0)], tangents=[(0.2, 1.0), (1.0, -0.15)], includeCurrent=True)
-            .lineTo(26.0, 8.0).close())
-    r = prof.extrude(P["rest_x1"] - P["rest_x0"])
-    for sel in ("<X", ">X"):
-        try:
-            r = r.faces(sel).edges().fillet(P["rest_edge_r"])
-        except Exception:
-            r = r.faces(sel).edges().fillet(P["rest_edge_r"] / 2)
-    return r
-
-
-def lip():
-    """Front lip with a fully rounded top; its front is flush with the tray."""
-    f, b, top = P["front"], P["lip_back"], P["lip_top"]
-    rr = (b - f) / 2
-    prof = (yz(P["lip_x0"]).moveTo(f, 8.0).lineTo(f, top - rr)
-            .threePointArc((f + rr, top), (b, top - rr)).lineTo(b, 8.0).close())
-    l = prof.extrude(P["lip_x1"] - P["lip_x0"])
-    for sel in ("<X", ">X"):
-        l = l.faces(sel).edges().fillet(2.5)
-    return l
+def phone_slot():
+    """Recess for the phone: an angled slot in the shelf, leaning back so the phone rests
+    on the curved wall behind it."""
+    y0, w, zf = P["slot_y"], P["slot_w"], P["slot_floor"]
+    top = P["low_h"] + 6
+    d = (top - zf) * math.tan(math.radians(P["slot_tilt"]))
+    prof = yz(P["slot_x0"]).polyline([(y0, zf), (y0 + w, zf), (y0 + w + d, top), (y0 + d, top)]).close()
+    return prof.extrude(P["slot_x1"] - P["slot_x0"])
 
 
 def notch():
-    """U-shaped cable notch through the lip."""
+    """U-shaped cable notch through the front wall, down to the slot floor."""
     x0, w = P["notch_x0"], P["notch_w"]
-    z0, z1 = P["tray_h"] + 0.5, P["lip_top"] + 5
-    y0, y1 = P["front"] - 1, P["lip_back"] + 1
+    z0, z1 = P["slot_floor"] + 2, P["low_h"] + 5
+    y0, y1 = P["front"] - 1, P["slot_y"] + 1
     n = cq.Workplane("XY").box(w, y1 - y0, z1 - z0).translate((x0 + w / 2, (y0 + y1) / 2, (z0 + z1) / 2))
     return n.edges("|Y and <Z").fillet(w / 2 - 0.05)
+
+
+def groove():
+    """Fine decorative groove all round the outside."""
+    z, gh, gd = P["groove_z"], 1.0, 0.6
+    outer = rrect(P["x0"] - 1, P["front"] - 1, P["x1"] + 1, P["back"] + 1, P["plan_r"] + 1, z, gh)
+    keep = rrect(P["x0"] + gd, P["front"] + gd, P["x1"] - gd, P["back"] - gd, P["plan_r"] - gd, z - 1, gh + 2)
+    return outer.cut(keep)
 
 
 # ------------------------------------------------------------------ clamp and hook
@@ -189,7 +218,7 @@ def levels():
 # ------------------------------------------------------------------ logo inlay
 def logo_solid(depth_into, depth_out=0.0):
     """VEXO letters on the front face of the cup, from depth_into inside to depth_out outside."""
-    cx = (P["cup_x0"] + P["cup_r"] + P["x1"] - P["cup_r"]) / 2
+    cx = P["logo_cx"]
     pl = cq.Plane(origin=(cx, P["front"] - depth_out, P["logo_z"]), xDir=(1, 0, 0), normal=(0, 1, 0))
     out = None
     for sh in G.logo_shapes(P["logo_h"]):
@@ -265,12 +294,8 @@ def screw_set():
 
 # ------------------------------------------------------------------ build
 def build():
-    c, pocket = cup()
-    body = tray().union(c).union(rest()).union(lip()).union(clamp()).union(hook())
-    body = body.cut(pocket).union(divider()).cut(notch())
-    # anti-slip pad recess on the ledge
-    body = body.cut(rrect(P["lip_x0"] + 4, P["lip_back"] + 0.5, P["lip_x1"] - 4, -3.5, 3,
-                          P["tray_h"] - 0.8, 2))
+    body = tub().union(clamp()).union(hook()).union(pen_divider())
+    body = body.cut(phone_slot()).cut(notch()).cut(groove())
     # nut pocket on top of the jaw and the screw hole through the jaw floor
     z = levels()
     cx, cy = screw_c()
