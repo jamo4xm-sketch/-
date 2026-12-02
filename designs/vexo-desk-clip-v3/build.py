@@ -9,7 +9,7 @@ Writes:
   print/*.stl           print-ready parts (clip, logo inlay, screw, nut, pad)
 
 Parts (all printed, no bought hardware):
-  clip    tray, curved phone / iPad rest, front lip, pen cup, clamp block, round J-hook
+  clip    tray, curved phone / iPad rest, front lip, pen cup, clamp block, strong J-hook
   logo    VEXO inlay, flush with the front of the pen cup (second colour)
   screw   M20 x 2.5 printed screw with a knurled knob, from under the desk
   nut     printed M20 nut, drops into a hex pocket on top of the clamp jaw
@@ -47,8 +47,8 @@ P = {
     "clamp_x0": 40.0, "clamp_w": 56.0, "spine_front": -18.0, "desk_max": 50.0,
     "jaw_t": 18.0, "jaw_len": 50.0, "screw_y": 28.0, "clamp_edge_r": 3.0,
     # hook (round section swept along a J)
-    "hook_d": 15.0, "hook_y": -10.5, "hook_top": -40.0, "hook_bend_z": -80.0,
-    "hook_bend_r": 20.0, "hook_tip_z": -64.0,
+    "hook_t": 14.0, "hook_w": 28.0, "hook_inner_r": 12.0, "hook_top": -40.0,
+    "hook_bend_z": -80.0, "hook_tip_z": -64.0, "hook_edge_r": 3.5,
     # printed screw set (same as v2)
     "thread_d": 20.0, "pitch": 2.5, "thread_clear": 0.25, "hole_d": 21.0,
     "nut_af": 30.0, "nut_h": 12.0, "pocket_clear": 0.3,
@@ -147,16 +147,31 @@ def clamp():
 
 
 def hook():
-    """Round-section J: down the front of the clamp, round the bend, up to a domed tip."""
-    x = P["clamp_x0"] + P["clamp_w"] / 2
-    y, zt, zc, rb, ztip = P["hook_y"], P["hook_top"], P["hook_bend_z"], P["hook_bend_r"], P["hook_tip_z"]
-    yc = y - rb
-    path = (yz(x).moveTo(y, zt).lineTo(y, zc)
-            .threePointArc((yc, zc - rb), (yc - rb, zc)).lineTo(yc - rb, ztip))
-    sec = cq.Workplane("XY").workplane(offset=zt).center(x, y).circle(P["hook_d"] / 2)
-    h = sec.sweep(path, transition="round")
-    tip = cq.Workplane("XY").sphere(P["hook_d"] / 2).translate((x, yc - rb, ztip))
-    return h.union(tip)
+    """Strong flat J-hook (like v2, thicker): a 14 mm thick, 28 mm wide band down the
+    front of the clamp, round the bend and up to a round tip; all edges softened."""
+    f, t, ri = P["spine_front"], P["hook_t"], P["hook_inner_r"]
+    ro = ri + t
+    yc, zc = f - ri, P["hook_bend_z"]
+    zt, ztip = P["hook_top"], P["hook_tip_z"]
+    back = f + t
+    s2 = 0.7071
+    path = {"start": (back, zt), "segs": [
+        ("L", (back, zc)),
+        ("A", (yc + ro * s2, zc - ro * s2), (yc - ro, zc)),            # outside of the bend
+        ("L", (yc - ro, ztip)),
+        ("A", (yc - ro + t / 2, ztip + t / 2), (yc - ri, ztip)),        # round tip
+        ("L", (yc - ri, zc)),
+        ("A", (yc - ri * s2, zc - ri * s2), (f, zc)),                   # inside of the bend
+        ("L", (f, zt)),
+        ("L", (back, zt))]}
+    x0 = P["clamp_x0"] + (P["clamp_w"] - P["hook_w"]) / 2
+    h = path_solid(cq.Plane(origin=(x0, 0, 0), xDir=(0, 1, 0), normal=(1, 0, 0)), path, P["hook_w"])
+    for sel in ("<X", ">X"):
+        try:
+            h = h.faces(sel).edges().fillet(P["hook_edge_r"])
+        except Exception:
+            h = h.faces(sel).edges().fillet(P["hook_edge_r"] / 2)
+    return h
 
 
 def screw_c():

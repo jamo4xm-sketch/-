@@ -9,7 +9,7 @@ images:
   U-shaped cable notch and a shallow recess on the ledge for an anti-slip pad.
 - **Tray and pen cup:** 20 mm corner radius in plan, every top edge rounded, a
   bullnose rim on the cup, and rounded pocket floors.
-- **Hook:** a round 15 mm section swept along a J, with a domed tip.
+- **Hook:** a strong flat J, 14 mm thick and 28 mm wide (thicker than v2), with a round tip and every edge rounded off. Printed on its side, the layers run along the hook, so it carries a bag.
 - **Clamp block:** rounded edges.
 - **Logo:** VEXO inlay sitting flush with the cup front, printed in a second
   colour (silver).
@@ -43,5 +43,5 @@ Ready-made files are in `print/`, all checked watertight:
 
 Size: 140 wide × 118 deep. The back rest stands 69 mm above the desk; the hook
 and knob hang about 107 mm below the desk top. It fits desks up to about
-44 mm thick. Solid volume is 311 cm³ for the clip (about 230 to 270 g with
+44 mm thick. Solid volume is 330 cm³ for the clip (about 240 to 280 g with
 the settings above).
