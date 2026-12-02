@@ -3,14 +3,17 @@
 A softer, more polished version of the clip, close to the client's product
 images:
 
-- **Layout like the image:** one rounded tub. The phone stands in a recess
-  at the front left. Its bottom edge sits in a 15 mm groove, 8 mm deep, that
-  takes any phone, even in a thick case. The groove is open through the left
-  side, so wide phones fit, and its front edge has a rounded lead-in, so the
-  phone drops in and lifts out easily. Behind it, a flat sloped support face
-  sets the lean at 18° from vertical (72° from the desk), whatever the phone's
-  thickness. The pen area is an L that wraps round the right
-  side and behind the phone. Nothing sticks out above or beyond the tub.
+- **Layout like the image:** one rounded tub, 165 mm wide. The phone stands
+  in a recess at the front left, 95 mm wide inside, so even the largest
+  phones in a case (about 82 mm) fit with room to spare. Its bottom edge sits
+  in a 15 mm groove, 10 mm deep, open through the left side, with a rounded
+  lead-in on the front edge so the phone drops in and lifts out easily.
+  Behind it, a flat sloped support face sets the lean at 20° from vertical
+  (70° from the desk), whatever the phone's thickness. The phone's weight
+  sits behind the groove's front edge, so it cannot tip forward, and the
+  10 mm deep groove stops the bottom sliding out. The pen area is an L that
+  wraps round the right side and behind the phone. Nothing sticks out above
+  or beyond the tub.
 - **Details:** the front-left zone drops to 18 mm with smooth curved
   transitions into the 40 mm walls. There is a fine groove all round the
   outside, rounded rims, rounded pocket floors, a U-shaped cable notch, and a
@@ -47,7 +50,7 @@ Ready-made files are in `print/`, all checked watertight:
 | `nut.stl` | Flat | PETG, 0.16 mm, no supports |
 | `pad.stl` | Flat side down | PETG or TPU |
 
-Size: 140 wide × 118 deep. The tub stands 40 mm above the desk; the hook
+Size: 165 wide × 116 deep. The tub stands 40 mm above the desk; the hook
 and knob hang about 107 mm below the desk top. It fits desks up to about
 44 mm thick. Solid volume is 260 cm³ for the clip (about 200 to 240 g with
 the settings above).

@@ -33,27 +33,27 @@ _spec.loader.exec_module(G)          # 2D helpers and the VEXO logo outlines
 
 P = {
     # tub
-    "x0": 0.0, "x1": 140.0, "front": -22.0, "back": 60.0, "plan_r": 18.0,
+    "x0": 0.0, "x1": 165.0, "front": -22.0, "back": 60.0, "plan_r": 18.0,
     "tub_h": 40.0, "rim_r": 2.2, "wall": 3.4, "floor": 4.0, "floor_r": 3.0,
     "groove_z": 9.0,
     # phone zone (front left), cut down to low_h; the pen area wraps round it
-    "zone_x1": 70.0, "zone_y1": 9.0, "zone_r": 10.0, "low_h": 18.0,
+    "zone_x1": 98.0, "zone_y1": 13.0, "zone_r": 10.0, "low_h": 18.0,
     "divider_h": 27.0,
     # phone groove (recess) and the sloped support behind it
-    "lean_deg": 18.0,        # phone leans back 18 deg from vertical (72 deg from the desk)
+    "lean_deg": 20.0,        # phone leans back 20 deg from vertical (70 deg from the desk)
     "groove_w": 15.0,        # fits any phone, even in a thick case
-    "groove_floor": 10.0,    # 8 mm deep below the shelf
+    "groove_floor": 8.0,     # 10 mm deep below the shelf: the phone cannot slide out
     "groove_x0": -5.0,       # open through the left side: any phone width fits
-    "groove_x1": 66.0,
+    "groove_x1": 94.0,
     "lead_in": 2.5,          # rounded flare on the front edge for easy in and out
-    "support_x0": 6.0, "support_x1": 64.0,
+    "support_x0": 6.0, "support_x1": 92.0,
     "support_top": 1.5,      # rounded top edge of the support, in front of the wall
-    "slot_y": -15.0, "slot_floor": 10.0,
-    "notch_x0": 29.0, "notch_w": 12.0,
+    "slot_y": -15.0, "slot_floor": 8.0,
+    "notch_x0": 40.0, "notch_w": 12.0,
     # logo inlay
-    "logo_h": 7.0, "logo_z": 25.0, "logo_cx": 99.0, "logo_depth": 0.8,
+    "logo_h": 7.0, "logo_z": 25.0, "logo_cx": 131.0, "logo_depth": 0.8,
     # clamp
-    "clamp_x0": 40.0, "clamp_w": 56.0, "spine_front": -18.0, "desk_max": 50.0,
+    "clamp_x0": 54.5, "clamp_w": 56.0, "spine_front": -18.0, "desk_max": 50.0,
     "jaw_t": 18.0, "jaw_len": 50.0, "screw_y": 28.0, "clamp_edge_r": 3.0,
     # hook (round section swept along a J)
     "hook_t": 14.0, "hook_w": 28.0, "hook_inner_r": 12.0, "hook_top": -40.0,
