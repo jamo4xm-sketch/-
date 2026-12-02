@@ -13,6 +13,14 @@ h1{position:relative;font-size:var(--hs);line-height:1.08;font-weight:700;margin
 h1 em{font-style:normal;color:var(--sand)}
 .sub{position:relative;font-size:34px;line-height:1.5;color:#cfe3e0;margin-top:26px;max-width:620px}
 .badge{position:absolute;left:var(--bx);top:var(--by);width:360px;transform:rotate(-7deg);transform-origin:top center}
+.path{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
+.path::before{content:"";position:absolute;top:27px;right:12%;left:12%;height:3px;background:repeating-linear-gradient(to left,var(--sand) 0 14px,transparent 14px 24px)}
+.path div{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center}
+.path i{font-style:normal;width:56px;height:56px;border-radius:50%;background:var(--sand);color:var(--ink);display:grid;place-items:center;font-size:28px;font-weight:700;margin-bottom:12px;box-shadow:0 0 0 8px var(--deep)}
+.path b{font-size:28px;line-height:1.25}
+.path span{font-size:23px;color:#a9c7c3;margin-top:4px}
+.post .path{margin-top:26px}.post .path i{width:48px;height:48px;font-size:24px;margin-bottom:8px}.post .path::before{top:23px}.post .who{margin-top:30px}.post .who h2{margin-bottom:12px}.post .must{margin-top:22px;padding:20px 30px}.post .gets{margin-top:20px}.post .gets div{padding-top:10px}
+.story .path{margin-top:70px}.story .path b{font-size:30px}
 .who{position:relative;margin-top:var(--wm)}
 .who h2{font-size:34px;font-weight:600;color:var(--teal);margin-bottom:18px}
 .chips{display:flex;flex-wrap:wrap;gap:14px}
@@ -27,16 +35,16 @@ h1 em{font-style:normal;color:var(--sand)}
 .cta{position:absolute;left:0;right:0;bottom:0;background:var(--sand);color:var(--ink);padding:34px 84px;display:flex;justify-content:space-between;align-items:center}
 .cta b{font-size:46px;font-weight:700}
 .cta span{font-size:52px;font-weight:700}.cta span i{font-style:normal;direction:ltr;unicode-bidi:isolate}
-.post{--h:1350px;--hs:104px;--hm:36px;--bx:64px;--by:200px;--wm:64px}
+.post{--h:1350px;--hs:90px;--hm:22px;--bx:64px;--by:200px;--wm:64px}
 .post .badge{width:300px}
-.post .sub{max-width:760px;font-size:33px}
+.post .sub{max-width:none;font-size:30px;margin-top:18px}
 .post .gets div{font-size:26px}
-.story{--h:1920px;--hs:132px;--hm:150px;--bx:390px;--by:30px;--wm:110px;padding-top:110px}
+.story{--h:1920px;--hs:124px;--hm:190px;--bx:390px;--by:30px;--wm:110px;padding-top:110px}
 .story .badge{width:300px}
 .story .top{position:absolute;top:110px;left:84px;right:84px;z-index:2}
 .story .sub{max-width:none;font-size:32px}
-.story .gets{grid-template-columns:1fr;gap:26px;margin-top:60px}
-.story .gets div{font-size:30px}.story .gets div b{font-size:36px}
+.story .gets{margin-top:50px}
+.story .gets div{font-size:27px}.story .gets div b{font-size:32px}
 .story .must{margin-top:50px}
 .story .cta{padding:50px 84px 70px}
 </style></head><body>
@@ -57,7 +65,8 @@ h1 em{font-style:normal;color:var(--sand)}
 <template id="body">
  <div class="top"><span class="tag">فرصة انضمام</span><span class="brand">cellora</span></div>
  <h1>انضم إلى<br><em>شركتنا الطلابية</em></h1>
- <p class="sub">تطوّر Cellora منتجات من مواد طبيعية،<br>وتفتح باب الانضمام إلى فريقها.</p>
+ <p class="sub">تطوّر Cellora منتجات صديقة للبيئة من مواد طبيعية،<br>وتبحث عن طلبة يشاركونها الرحلة من الفكرة حتى السوق.</p>
+ <div class="path"><div><i>١</i><b>بحث وتجارب</b><span>في المختبر</span></div><div><i>٢</i><b>تصنيع</b><span>أول منتج</span></div><div><i>٣</i><b>تصميم وتسويق</b><span>هوية وحملات</span></div><div><i>٤</i><b>إطلاق</b><span>بيع في السوق</span></div></div>
  <div class="who"><h2>نرحّب بالطلبة من جميع التخصصات</h2>
   <div class="chips"><span>برمجة وحاسوب</span><span>تصميم</span><span>تسويق</span><span>علوم وكيمياء</span><span>إدارة ومالية</span><span class="any">وتخصصات أخرى</span></div></div>
  <div class="must"><b>الشرط الوحيد</b><span>أن تكون جادًّا وملتزمًا، يعتمد عليك الفريق، ولديك رغبة حقيقية في المشاركة.</span></div>
