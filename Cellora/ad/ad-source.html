@@ -26,16 +26,18 @@ h1 em{font-style:normal;color:var(--sand)}
 .gets div b{display:block;font-size:31px;color:#fff;margin-bottom:4px}
 .cta{position:absolute;left:0;right:0;bottom:0;background:var(--sand);color:var(--ink);padding:34px 84px;display:flex;justify-content:space-between;align-items:center}
 .cta b{font-size:46px;font-weight:700}
-.cta span{font-size:32px;font-weight:600}.cta span i{font-style:normal;direction:ltr;unicode-bidi:isolate}
-.post{--h:1350px;--hs:90px;--hm:64px;--bx:64px;--by:200px;--wm:64px}
+.cta span{font-size:52px;font-weight:700}.cta span i{font-style:normal;direction:ltr;unicode-bidi:isolate}
+.post{--h:1350px;--hs:112px;--hm:80px;--bx:64px;--by:200px;--wm:64px}
 .post .badge{width:300px}
-.post .sub{max-width:500px;font-size:31px}
+.post .sub{max-width:760px;font-size:33px}
 .post .gets div{font-size:26px}
-.story{--h:1920px;--hs:118px;--hm:450px;--bx:390px;--by:30px;--wm:80px;padding-top:110px}
+.story{--h:1920px;--hs:132px;--hm:190px;--bx:390px;--by:30px;--wm:110px;padding-top:110px}
 .story .badge{width:300px}
 .story .top{position:absolute;top:110px;left:84px;right:84px;z-index:2}
 .story .sub{max-width:none}
-.story .gets{margin-top:56px}
+.story .gets{grid-template-columns:1fr;gap:26px;margin-top:60px}
+.story .gets div{font-size:30px}.story .gets div b{font-size:36px}
+.story .must{margin-top:50px}
 .story .cta{padding:50px 84px 70px}
 </style></head><body>
 <template id="badge"><svg viewBox="0 0 360 520" class="badge">
@@ -54,17 +56,16 @@ h1 em{font-style:normal;color:var(--sand)}
 </svg></template>
 <template id="body">
  <div class="top"><span class="tag">شركة طلابية</span><span class="brand">cellora</span></div>
- __BADGE__
- <h1>شركتنا تبدأ<br><em>وينقصها أنت</em></h1>
- <p class="sub">نبني شركة طلابية من الصفر، بمنتج حقيقي من سعف النخيل العُماني.</p>
+ <h1>انضم لفريق<br><em>شركة طلابية</em></h1>
+ <p class="sub">Cellora تفتح باب الانضمام لفريقها. شركة طلابية تبني منتجًا حقيقيًا من سعف النخيل العُماني.</p>
  <div class="who"><h2>نبحث عن طلبة من كل التخصصات</h2>
   <div class="chips"><span>برمجة وحاسوب</span><span>تصميم</span><span>تسويق</span><span>علوم وكيمياء</span><span>إدارة ومالية</span><span class="any">وأي تخصص ثاني</span></div></div>
  <div class="must"><b>الشرط الوحيد</b><span>تكون جاد وملتزم، يعتمد عليك الفريق، وعندك رغبة حقيقية تشارك.</span></div>
  <div class="gets"><div><b>خبرة حقيقية</b>تشتغل في شركة فعلية</div><div><b>دورك واضح</b>مهمة تناسب مهاراتك</div><div><b>إنجاز في سيرتك</b>مشروع تفتخر فيه</div></div>
- <div class="cta"><b>انضموا لنا</b><span>__CONTACT__</span></div>
+ <div class="cta"><b>للتواصل</b><span>__CONTACT__</span></div>
 </template>
 <div class="p post" id="post"></div><div style="height:40px"></div><div class="p story" id="story"></div>
 <script>
-const body=document.getElementById('body').innerHTML.replace('__BADGE__',document.getElementById('badge').innerHTML).replace('__CONTACT__',new URLSearchParams(location.search).get('c')||'واتساب: <i>9XXX XXXX</i>');
+const body=document.getElementById('body').innerHTML.replace('__BADGE__',document.getElementById('badge').innerHTML).replace('__CONTACT__',new URLSearchParams(location.search).get('c')||'<i>9XXX XXXX</i>');
 post.innerHTML=body;story.innerHTML=body;
 </script></body></html>
