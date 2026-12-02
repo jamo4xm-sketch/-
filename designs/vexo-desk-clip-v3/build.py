@@ -48,10 +48,12 @@ P = {
     "lead_in": 2.5,          # rounded flare on the front edge for easy in and out
     "support_x0": 6.0, "support_x1": 92.0,
     "support_top": 1.5,      # rounded top edge of the support, in front of the wall
+    "inner_r": 4.0,          # rounding of every inside corner of the pockets
+    "blend_r": 2.0,          # blend where the clamp, hook and pen well meet the tub
     "slot_y": -42.0, "slot_floor": 8.0,
     "notch_x0": 40.0, "notch_w": 12.0,
     # deep pen well hanging off the front of the desk, right of the clamp
-    "cup_x0": 112.0, "cup_back": -2.0, "cup_bottom": -60.0,
+    "cup_x0": 106.0, "cup_back": 0.0, "cup_bottom": -60.0,  # x0 overlaps the clamp: one block, no gap
     # logo inlay
     "logo_h": 7.0, "logo_z": 25.0, "logo_cx": 131.0, "logo_depth": 0.8,
     # clamp
@@ -96,6 +98,86 @@ def _fillet_edges_near(w, pts, r):
     return w.newObject(pick).fillet(r)
 
 
+def _near(items, q, tol=0.05):
+    v = cq.Vertex.makeVertex(*q)
+    c = [i for i in items if i.distance(v) < tol]
+    if not c:
+        raise RuntimeError(f"nothing at {q}")
+    return min(c, key=lambda i: i.distance(v))
+
+
+def _fillet_faces_at(w, pts, r, label):
+    """Fillet every edge of the faces through pts (the same rule the Fusion script uses)."""
+    try:
+        s = w.val()
+        edges = [e for q in pts for e in _near(s.Faces(), q).Edges()]
+        out = s.fillet(r, edges)
+        assert out.isValid()
+        return cq.Workplane().add(out)
+    except Exception as e:
+        print(f"  ({label} fillet skipped: {e})")
+        return w
+
+
+def _tangent_chain(solid, seeds):
+    """Grow the edge set along edges that meet tangentially (Fusion's 'tangent chain')."""
+    edges = solid.Edges()
+    chosen = list(seeds)
+
+    def ends(e):
+        return [(e.startPoint(), e.tangentAt(0)), (e.endPoint(), e.tangentAt(1))]
+
+    grew = True
+    while grew:
+        grew = False
+        for e in edges:
+            if any(e.isSame(c) for c in chosen):
+                continue
+            for c in chosen:
+                if any((pa - pb).Length < 1e-4 and abs(ta.normalized().dot(tb.normalized())) > 0.999
+                       for pa, ta in ends(e) for pb, tb in ends(c)):
+                    chosen.append(e)
+                    grew = True
+                    break
+    return chosen
+
+
+def UNDERSIDE_EDGE():
+    """Points on the tub's outer bottom edge (convex)."""
+    f, b, x1, r = P["front"], P["back"], P["x1"], P["plan_r"]
+    return [(P["x0"], (f + b) / 2, 0.0), ((P["x0"] + P["cup_x0"]) / 2, f, 0.0), (x1 / 2, b, 0.0),
+            (x1, (b + P["cup_back"]) / 2, 0.0)]
+
+
+def UNDERSIDE_BLEND():
+    """Points on the edges where the clamp and pen well meet the underside of the tub (concave)."""
+    cx0, cx1 = P["clamp_x0"], P["cup_x0"]
+    return [((cx0 + cx1) / 2, P["spine_front"], 0.0), (cx0, P["spine_front"] / 2, 0.0),
+            ((cx0 + cx1) / 2, 0.0, 0.0), (cx1, (P["front"] + P["spine_front"]) / 2, 0.0)]
+
+
+def HOOK_BLEND():
+    """Points on the edges where the hook leaves the bottom of the clamp (concave)."""
+    hx0 = P["clamp_x0"] + (P["clamp_w"] - P["hook_w"]) / 2
+    jb = -P["desk_max"] - P["jaw_t"]
+    back = P["spine_front"] + P["hook_t"]
+    return [(hx0 + P["hook_w"] / 2, back, jb)]
+
+
+def _fillet_edges_at(w, pts, r, label, chain=False):
+    try:
+        s = w.val()
+        sel = [_near(s.Edges(), q) for q in pts]
+        if chain:
+            sel = _tangent_chain(s, sel)
+        out = s.fillet(r, sel)
+        assert out.isValid()
+        return cq.Workplane().add(out)
+    except Exception as e:
+        print(f"  ({label} fillet skipped: {e})")
+        return w
+
+
 def phone_zone_tool(grow=0.0, z0=None):
     """Box over the front-left phone zone; inside corner rounded (plan) by zone_r + grow."""
     px, py = P["zone_x1"] + grow, P["zone_y1"] + grow
@@ -110,7 +192,7 @@ def tub():
     transitions; what stays tall is the L-shaped pen area wrapping round behind it."""
     H, f, b = P["tub_h"], P["front"], P["back"]
     body = rrect(P["x0"], f, P["x1"], b, P["plan_r"], 0, H)
-    body = body.faces(">Z").edges().fillet(P["rim_r"]).faces("<Z").edges().fillet(1.0)
+    body = body.faces(">Z").edges().fillet(P["rim_r"])   # underside is blended in build()
     # lower the phone zone; round the three tool edges at the inside corner so the wall
     # sweeps down in a smooth curve (the "wave" in the image)
     tool, (px, py, z0) = phone_zone_tool()
@@ -120,10 +202,10 @@ def tub():
     body = body.cut(tool)
     # L-shaped pen pocket: tub interior minus the phone zone grown by the wall thickness
     w = P["wall"]
-    inner = rrect(P["x0"] + w, f + w, P["x1"] - w, b - w, P["plan_r"] - w, P["floor"], H + 5)
-    excl, (ex, ey, _) = phone_zone_tool(grow=w, z0=P["floor"] - 1)
-    excl = _fillet_edges_near(excl, [(ex, ey, H / 2)], zr + w)
-    pocket = inner.cut(excl)
+    px, py, r = P["zone_x1"] + w, P["zone_y1"] + w, P["plan_r"] - w
+    pts = [(P["x0"] + w, py), (px, py), (px, f + w), (P["x1"] - w, f + w), (P["x1"] - w, b - w), (P["x0"] + w, b - w)]
+    prof = G.rounded_poly(pts, [P["inner_r"], zr + w, P["inner_r"], r, r, r])
+    pocket = path_solid(cq.Plane(origin=(0, 0, P["floor"]), xDir=(1, 0, 0), normal=(0, 0, 1)), prof, H + 5)
     try:
         pocket = pocket.faces("<Z").edges().fillet(P["floor_r"])
     except Exception:
@@ -143,22 +225,19 @@ def pen_well():
     in front of the desk edge, so pens stand 100 mm deep. Returns (solid, inside cut)."""
     f, b, w = P["front"], P["back"], P["wall"]
     x0, yb, zb = P["cup_x0"], P["cup_back"], P["cup_bottom"]
-    keep = cq.Workplane("XY").box(P["x1"] - x0 + 2, yb - f + 2, 200).translate(
-        ((x0 + P["x1"] + 2) / 2, (f - 2 + yb) / 2, 0))
-    outer = rrect(P["x0"], f, P["x1"], b, P["plan_r"], zb, 2.0 - zb).intersect(keep)
-    for sel in ("|Z and <X", "|Z and >Y"):
-        try:
-            outer = outer.edges(sel).fillet(6.0)
-        except Exception:
-            pass
+    # back-right corner square: it sits against the desk edge, and a square corner lets the
+    # underside blend run cleanly into the flush right-hand side
+    prof = G.rounded_poly([(x0, f), (P["x1"], f), (P["x1"], yb), (x0, yb)], [6.0, P["plan_r"], 0, 6.0])
+    outer = path_solid(cq.Plane(origin=(0, 0, zb), xDir=(1, 0, 0), normal=(0, 0, 1)), prof, 2.0 - zb)
     try:
         outer = outer.faces("<Z").edges().fillet(4.0)
     except Exception:
         pass
-    keep_in = cq.Workplane("XY").box(P["x1"] - (x0 + w), (yb - w) - (f - 2), 200).translate(
-        ((x0 + w + P["x1"]) / 2, (f - 2 + yb - w) / 2, 0))
-    inner = rrect(P["x0"] + w, f + w, P["x1"] - w, b - w, P["plan_r"] - w, zb + P["floor"],
-                  P["floor"] + 2 - zb).intersect(keep_in)
+    ir = P["inner_r"]
+    prof = G.rounded_poly([(x0 + w, f + w), (P["x1"] - w, f + w), (P["x1"] - w, yb - w), (x0 + w, yb - w)],
+                          [ir, P["plan_r"] - w, ir, ir])
+    inner = path_solid(cq.Plane(origin=(0, 0, zb + P["floor"]), xDir=(1, 0, 0), normal=(0, 0, 1)),
+                       prof, P["floor"] + 2 - zb)
     try:
         inner = inner.faces("<Z").edges().fillet(P["floor_r"])
     except Exception:
@@ -355,7 +434,13 @@ def screw_set():
 def build():
     body = tub().union(clamp()).union(hook()).union(pen_divider())
     well, well_in = pen_well()
-    body = body.union(well).cut(well_in)
+    body = body.union(well)
+    # round the tub's bottom edge, then blend where the clamp and pen well meet the tub,
+    # then where the hook leaves the clamp (same edges as the Fusion script)
+    for label, pts in (("underside edge", UNDERSIDE_EDGE), ("underside blend", UNDERSIDE_BLEND),
+                       ("hook blend", HOOK_BLEND)):
+        body = _fillet_edges_at(body, pts(), P["blend_r"], label, chain=True)
+    body = body.cut(well_in)
     body = body.union(phone_support())
     body = body.cut(phone_groove()).cut(notch()).cut(groove())
     # nut pocket on top of the jaw and the screw hole through the jaw floor

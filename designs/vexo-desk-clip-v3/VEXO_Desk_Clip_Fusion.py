@@ -10,25 +10,25 @@ and edit any of them:
   3. Select VEXO_Desk_Clip_Fusion and click Run.
   4. File > Save. You now have a normal Fusion design with its history.
 
-Timeline (each step is one named sketch plus one feature, or one fillet):
-   1 Tub                  2 Tub rim fillet        3 Tub base fillet
-   4 Phone zone           5 Phone zone curve      6 Pen pocket
-   7 Pen pocket floor     8 Pen divider           9 Pen divider top
-  10 Desk clamp          11 Clamp edges          12 Join clamp
-  13 Bag hook            14 Hook edges           15 Join hook
-  16 Pen well            17 Pen well edges       18 Join pen well
-  19 Pen well inside     20 Pen well floor       21 Cut pen well
-  22 Phone support       23 Phone groove         24 Cable notch
-  25 Side line           26 Nut pocket           27 Screw hole
-  28 VEXO logo
-  29 Nut  30 Nut bore  31 Nut thread  32 Knob  33 Screw shaft  34 Screw thread
-  35 Pad pin  36 Pad  37 Pad socket
+Timeline (each step is one named sketch plus one feature, a fillet or a combine):
+   1 Tub                  2 Tub rim fillet        3 Phone zone
+   4 Phone zone curve     5 Pen pocket            6 Pen pocket floor
+   7 Pen divider          8 Pen divider top       9 Desk clamp
+  10 Clamp edges         11 Join clamp           12 Bag hook
+  13 Hook edges          14 Join hook            15 Pen well
+  16 Pen well edges      17 Join pen well        18 Underside edge
+  19 Underside blend     20 Hook blend           21 Pen well inside
+  22 Pen well floor      23 Cut pen well         24 Phone support
+  25 Phone groove        26 Cable notch          27 Side line
+  28 Nut pocket          29 Screw hole           30 VEXO logo
+  31 Nut  32 Nut bore  33 Nut thread  34 Knob  35 Screw shaft  36 Screw thread
+  37 Pad pin  38 Pad  39 Pad socket
 
 Bodies: VEXO Clip, VEXO Logo, Clamp Nut, Clamp Screw, Pressure Pad.
 
 Modify > Change Parameters holds the main sizes (tubH, lowH, floorT, dividerH,
 wellDrop, clampX0, clampW, hookW, nutH, knobH, shaftLen, padH, logoDepth, and
-the fillet radii rimR, zoneR, floorR, hookEdgeR). They drive the extrude
+the fillet radii rimR, zoneR, floorR, hookEdgeR, blendR). They drive the extrude
 distances, offsets and fillets. The outlines inside the sketches are drawn to
 fit the starting values below; to change an outline, edit its sketch (double
 click it in the timeline) and drag or dimension it.
@@ -60,10 +60,12 @@ PARAMS = {
     "lead_in": 2.5,          # rounded flare on the front edge for easy in and out
     "support_x0": 6.0, "support_x1": 92.0,
     "support_top": 1.5,      # rounded top edge of the support, in front of the wall
+    "inner_r": 4.0,          # rounding of every inside corner of the pockets
+    "blend_r": 2.0,          # blend where the clamp, hook and pen well meet the tub
     "slot_y": -42.0, "slot_floor": 8.0,
     "notch_x0": 40.0, "notch_w": 12.0,
     # deep pen well hanging off the front of the desk, right of the clamp
-    "cup_x0": 112.0, "cup_back": -2.0, "cup_bottom": -60.0,
+    "cup_x0": 106.0, "cup_back": 0.0, "cup_bottom": -60.0,  # x0 overlaps the clamp: one block, no gap
     # logo inlay
     "logo_h": 7.0, "logo_z": 25.0, "logo_cx": 131.0, "logo_depth": 0.8,
     # clamp
@@ -304,6 +306,7 @@ USER_PARAMS = [  # (Fusion name, PARAMS key, comment)
     ("zoneR", "zone_r", "Curve where the phone zone drops down"),
     ("floorR", "floor_r", "Fillet round the pocket floors"),
     ("hookEdgeR", "hook_edge_r", "Fillet on the hook edges"),
+    ("blendR", "blend_r", "Blend under the tub, round the clamp and the pen well, and at the hook"),
     ("logoDepth", "logo_depth", "Logo inlay depth"),
     ("nutH", "nut_h", "Nut height"),
     ("knobH", "knob_h", "Knob height"),
@@ -357,7 +360,7 @@ def pocket_shape(p):
     px, py = p["zone_x1"] + w, p["zone_y1"] + w
     r = p["plan_r"] - w
     pts = [(p["x0"] + w, py), (px, py), (px, f + w), (p["x1"] - w, f + w), (p["x1"] - w, b - w), (p["x0"] + w, b - w)]
-    return shape(rounded_poly(pts, [0, p["zone_r"] + w, 0, r, r, r]))
+    return shape(rounded_poly(pts, [p["inner_r"], p["zone_r"] + w, p["inner_r"], r, r, r]))
 
 
 def divider_shape(p):
@@ -392,13 +395,14 @@ def hook_profile(p):
 
 def well_shape(p):
     x0, f, yb, x1 = p["cup_x0"], p["front"], p["cup_back"], p["x1"]
-    return shape(rounded_poly([(x0, f), (x1, f), (x1, yb), (x0, yb)], [6, p["plan_r"], 6, 6]))
+    return shape(rounded_poly([(x0, f), (x1, f), (x1, yb), (x0, yb)], [6, p["plan_r"], 0, 6]))
 
 
 def well_inside_shape(p):
     w = p["wall"]
     x0, f, yb, x1 = p["cup_x0"] + w, p["front"] + w, p["cup_back"] - w, p["x1"] - w
-    return shape(rounded_poly([(x0, f), (x1, f), (x1, yb), (x0, yb)], [0, p["plan_r"] - w, 0, 0]))
+    ir = p["inner_r"]
+    return shape(rounded_poly([(x0, f), (x1, f), (x1, yb), (x0, yb)], [ir, p["plan_r"] - w, ir, ir]))
 
 
 def support_profile(p):
@@ -431,6 +435,26 @@ def side_line_shape(p):
                  [rrect_path(p["x0"] + gd, p["front"] + gd, p["x1"] - gd, p["back"] - gd, (p["plan_r"] - gd,) * 4)])
 
 
+def underside_edge(p):
+    """Points on the tub's outer bottom edge (Fusion follows the tangent chain round it)."""
+    f, b, x1 = p["front"], p["back"], p["x1"]
+    return [(p["x0"], (f + b) / 2, 0.0), ((p["x0"] + p["cup_x0"]) / 2, f, 0.0), (x1 / 2, b, 0.0),
+            (x1, (b + p["cup_back"]) / 2, 0.0)]
+
+
+def underside_blend(p):
+    """Points on the edges where the clamp and the pen well meet the underside of the tub."""
+    cx0, cx1 = p["clamp_x0"], p["cup_x0"]
+    return [((cx0 + cx1) / 2, p["spine_front"], 0.0), (cx0, p["spine_front"] / 2, 0.0),
+            ((cx0 + cx1) / 2, 0.0, 0.0), (cx1, (p["front"] + p["spine_front"]) / 2, 0.0)]
+
+
+def hook_blend(p):
+    """A point on the edge where the back of the hook leaves the bottom of the clamp."""
+    hx0 = p["clamp_x0"] + (p["clamp_w"] - p["hook_w"]) / 2
+    return [(hx0 + p["hook_w"] / 2, p["spine_front"] + p["hook_t"], -p["desk_max"] - p["jaw_t"])]
+
+
 def STEPS(p=None):
     """Build order.
     sketch steps: plane XY (normal +Z), YZ (normal +X) or XZ (sketch u = X, v = Z,
@@ -441,6 +465,13 @@ def STEPS(p=None):
     combine: join or cut the tool body into the target body.
     thread: modeled ISO thread on a cylinder; logo: the VEXO logo on the front face."""
     p = derived(PARAMS if p is None else p)
+    steps = _steps(p)
+    for i, st in enumerate(steps):          # number the steps in order
+        st["name"] = f"{i + 1} " + st["name"].split(" ", 1)[1]
+    return steps
+
+
+def _steps(p):
     H, f, b, w = p["tub_h"], p["front"], p["back"], p["wall"]
     zx, zy, zr, lo = p["zone_x1"], p["zone_y1"], p["zone_r"], p["low_h"]
     z = screw_levels(p)
@@ -454,7 +485,6 @@ def STEPS(p=None):
     return [
         dict(name="1 Tub", op="new", body="clip", plane="XY", shapes=[tub_shape(p)], dist=("tubH", H)),
         dict(name="2 Tub rim fillet", op="fillet", body="clip", faces=[((p["x1"] / 2, 0.0, H))], r=("rimR", p["rim_r"])),
-        dict(name="3 Tub base fillet", op="fillet", body="clip", faces=[((p["x1"] / 2, 0.0, 0.0))], r=mm(1.0)),
         dict(name="4 Phone zone", op="cut", body="clip", plane="XY", shapes=[zone_shape(p)],
              start=("lowH", lo), dist=("tubH", H)),
         dict(name="5 Phone zone curve", op="fillet", body="clip", r=("zoneR", zr), edges=[
@@ -483,6 +513,9 @@ def STEPS(p=None):
         dict(name="17 Pen well edges", op="fillet", body="well", faces=[(well_mid[0], well_mid[1], p["cup_bottom"])],
              r=mm(4.0)),
         dict(name="18 Join pen well", op="combine", body="clip", tool="well", how="join"),
+        dict(name="18 Underside edge", op="fillet", body="clip", edges=underside_edge(p), r=("blendR", p["blend_r"])),
+        dict(name="18 Underside blend", op="fillet", body="clip", edges=underside_blend(p), r=("blendR", p["blend_r"])),
+        dict(name="18 Hook blend", op="fillet", body="clip", edges=hook_blend(p), r=("blendR", p["blend_r"])),
         dict(name="19 Pen well inside", op="new", body="well_in", plane="XY", shapes=[well_inside_shape(p)],
              start=("-wellDrop + floorT", p["cup_bottom"] + p["floor"]),
              dist=("wellDrop + 6 mm", 6.0 - p["cup_bottom"])),
@@ -653,15 +686,16 @@ def run(context):
 
             for q in st.get("edges", []):
                 found = find(q, BT.BRepEdgeEntityType, body)
-                if not found:
-                    raise RuntimeError(f"no edge at {q}")
-                add(found[0])
+                if found:                  # an edge already rounded by an earlier tangent chain is gone
+                    add(found[0])
             for q in st.get("faces", []):
                 found = find(q, BT.BRepFaceEntityType, body)
                 if not found:
                     raise RuntimeError(f"no face at {q}")
                 for i in range(found[0].edges.count):
                     add(found[0].edges.item(i))
+            if edges.count == 0:
+                return                     # nothing left to round
             inp = feats.filletFeatures.createInput()
             radius = V.createByString(st["r"][0])
             try:
@@ -683,11 +717,11 @@ def run(context):
 
         planes = {"XY": comp.xYConstructionPlane, "YZ": comp.yZConstructionPlane, "XZ": comp.xZConstructionPlane}
 
-        def add_logo():
+        def add_logo(st_name):
             cx, f, cz, h = logo_place(p)
             found = find((cx, f, cz), BT.BRepFaceEntityType, bodies["clip"])
             sk = comp.sketches.addWithoutEdges(found[0])
-            sk.name = "28 VEXO logo"
+            sk.name = st_name
             holes = draw(sk, logo_shapes(h), lambda uv: (cx + uv[0], f, cz + uv[1]))
             extrude(sk, holes, "cut", "Logo inlay", "logoDepth", None, (0, 1, 0), "clip")
             extrude(sk, holes, "new", "VEXO logo", "logoDepth", None, (0, 1, 0), "logo")
@@ -721,7 +755,7 @@ def run(context):
             try:
                 op = st["op"]
                 if op == "logo":
-                    add_logo()
+                    add_logo(st["name"])
                 elif op == "thread":
                     add_thread(st)
                 elif op == "fillet":

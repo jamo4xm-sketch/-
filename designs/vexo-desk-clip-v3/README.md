@@ -13,6 +13,10 @@ images:
   sits behind the groove's front edge, so it cannot tip forward, and the
   10 mm deep groove stops the bottom sliding out. The pen area is an L that
   wraps round the right side and behind the phone.
+- **Soft everywhere:** the pen well and the clamp are one block under the desk
+  with no gap between them. The underside edge, and the joins where the clamp,
+  the pen well and the hook meet, are blended with 2 mm fillets. Every inside
+  corner of the pockets is rounded (4 mm).
 - **Deep pen well:** the front of the tub overhangs the desk edge by 49 mm.
   On the right, beside the clamp, the front pen pocket carries on down
   60 mm below the desk top, into a well 96 mm deep and 53 × 40 mm inside.
@@ -47,7 +51,7 @@ script below.
 
 ## Fusion design with history
 
-`VEXO_Desk_Clip_Fusion.py` builds this same design inside Fusion in 37 named
+`VEXO_Desk_Clip_Fusion.py` builds this same design inside Fusion in 39 named
 timeline steps (sketches, extrudes, fillets and combines), so every step can be
 opened and edited later.
 
@@ -61,7 +65,7 @@ opened and edited later.
 Modify > Change Parameters holds the main sizes: `tubH`, `lowH`, `floorT`,
 `dividerH`, `wellDrop`, `clampX0`, `clampW`, `hookW`, `supportX0`, `supportW`,
 `grooveX0`, `grooveL`, `nutH`, `knobH`, `shaftLen`, `padH`, `logoDepth`, and the
-fillet radii `rimR`, `zoneR`, `floorR`, `hookEdgeR`. They drive the extrude
+fillet radii `rimR`, `zoneR`, `floorR`, `hookEdgeR`, `blendR`. They drive the extrude
 distances, offsets and fillets. The outlines inside each sketch are drawn to
 fit; to change an outline, double-click its sketch in the timeline and edit it.
 
