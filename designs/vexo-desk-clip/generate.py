@@ -1,11 +1,11 @@
-"""Build the VEXO desk clip STEP and STL from the same geometry as the Fusion script.
+"""Build the VEXO desk clip STEP and STL from the same steps as the Fusion script.
 
     pip install cadquery
     python generate.py
 
 Writes next to this file:
-  vexo_desk_clip.step   solid model, opens in Fusion as one body
-  vexo_desk_clip.stl    print-ready, lying on its left side (strongest for the clamp and hook)
+  vexo_desk_clip.step   solid model (Fusion: File > Open)
+  vexo_desk_clip.stl    print-ready, lying on its left side (strongest for clamp and hook)
   vexo_body.stl + vexo_logo.stl   the same in two parts, for a two-colour logo
 """
 import importlib.util
@@ -38,40 +38,33 @@ def solid(plane, shapes, dist):
     return out
 
 
-def xy(z=0.0):
-    return cq.Plane(origin=(0, 0, z), xDir=(1, 0, 0), normal=(0, 0, 1))
+def plane(kind, offset):
+    if kind == "XY":
+        return cq.Plane(origin=(0, 0, offset), xDir=(1, 0, 0), normal=(0, 0, 1))
+    return cq.Plane(origin=(offset, 0, 0), xDir=(0, 1, 0), normal=(1, 0, 0))
 
 
-def yz(x=0.0):
-    return cq.Plane(origin=(x, 0, 0), xDir=(0, 1, 0), normal=(1, 0, 0))
+body = None
+for st in F.STEPS(P):
+    start = st.get("start")
+    s = solid(plane(st["plane"], start[1] if start else 0.0), st["shapes"], st["dist"][1])
+    if st["op"] == "new":
+        body = s
+    elif st["op"] == "join":
+        body = body.union(s)
+    else:
+        body = body.cut(s)
 
-
-bt, jaw_bottom = P["base_t"], -(P["desk_max"] + P["jaw_t"])
-body = solid(xy(), [F.base_shape()], bt)
-body = body.union(solid(yz(), [F.stand_profile()], P["stand_w"]))
-body = body.union(solid(yz((P["stand_w"] - P["brace_w"]) / 2), [F.brace_profile()], P["brace_w"]))
-body = body.cut(solid(xy(bt), [F.notch_shape()], P["lip_h"] + 1))
-body = body.union(solid(xy(), [F.cup_shape()], P["cup_h"]))
-body = body.cut(solid(xy(bt), F.pocket_shapes(), P["cup_h"]))
-body = body.union(solid(yz(P["clamp_x0"]), [F.clamp_profile()], P["clamp_w"]))
-body = body.union(solid(yz(P["clamp_x0"] + (P["clamp_w"] - P["hook_w"]) / 2), [F.hook_profile()], P["hook_w"]))
-body = body.cut(solid(xy(jaw_bottom), [F.screw_shape()], P["jaw_t"]))
-body = body.cut(solid(xy(jaw_bottom), [F.nut_shape()], P["nut_depth"]))
-
-logo = None
-for _, cx, cz, h in F.logo_places():
-    plane = cq.Plane(origin=(cx, P["front_y"], cz), xDir=(1, 0, 0), normal=(0, -1, 0))
-    s = solid(plane, F.logo_shapes(h), P["logo_depth"])
-    logo = s if logo is None else logo.union(s)
-
+cx, cz, h = F.logo_place(P)
+logo = solid(cq.Plane(origin=(cx, P["front_y"], cz), xDir=(1, 0, 0), normal=(0, -1, 0)),
+             F.logo_shapes(h), P["logo_depth"])
 whole = body.union(logo)
 
 
 def for_print(w):
     """Lie it on its left side: model X becomes print Z, flat on the bed."""
-    w = w.rotate((0, 0, 0), (0, 1, 0), -90)
     bb = whole.rotate((0, 0, 0), (0, 1, 0), -90).val().BoundingBox()
-    return w.translate((-bb.xmin, -bb.ymin, -bb.zmin))
+    return w.rotate((0, 0, 0), (0, 1, 0), -90).translate((-bb.xmin, -bb.ymin, -bb.zmin))
 
 
 cq.exporters.export(whole, os.path.join(HERE, "vexo_desk_clip.step"))
@@ -79,8 +72,7 @@ stl = dict(tolerance=0.03, angularTolerance=0.1)
 cq.exporters.export(for_print(whole), os.path.join(HERE, "vexo_desk_clip.stl"), **stl)
 cq.exporters.export(for_print(body), os.path.join(HERE, "vexo_body.stl"), **stl)
 cq.exporters.export(for_print(logo), os.path.join(HERE, "vexo_logo.stl"), **stl)
-# upright copies for the preview only
-if os.environ.get("PREVIEW_DIR"):
+if os.environ.get("PREVIEW_DIR"):   # upright copies for the preview render
     cq.exporters.export(body, os.path.join(os.environ["PREVIEW_DIR"], "body.stl"), **stl)
     cq.exporters.export(logo, os.path.join(os.environ["PREVIEW_DIR"], "logo.stl"), **stl)
 

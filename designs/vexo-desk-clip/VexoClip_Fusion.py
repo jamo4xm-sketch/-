@@ -1,79 +1,86 @@
-"""VEXO desk clip: phone / iPad stand, pen organizer and bag hook in ONE piece.
+"""VEXO desk clip (v2, matches the client's product images): one printed piece.
 
-Run it in Fusion: Utilities > Add-Ins > Scripts and Add-Ins > the + button >
-"Script or add-in from my computer", choose this file's folder, then Run.
-Start from an empty design (File > New Design).
+  * a rounded tray that sits on the desk and overhangs its front edge
+  * a flat phone / iPad shelf on the left with an angled slot for the device
+  * a tall, curved divider fin and a pen cup on the right (with a divider)
+  * a clamp block under the front with an M10 screw (nut trap from below)
+  * a round J-hook under the clamp for a bag
+  * the VEXO logo standing out on the front of the pen cup
 
-The timeline gets one named sketch and one feature per step:
-   1 Base plate      2 Device stand     3 Brace           4 Cable notch
-   5 Pen cup         6 Pen pockets      7 Desk clamp      8 Bag hook
-   9 Screw hole     10 Nut trap        11 VEXO logo (front)
-  12 VEXO logo (clamp)
-Double-click any step to see or edit it.
+Run it in Fusion: File > New Design, then Utilities > Add-Ins > Scripts and
+Add-Ins > the + button > "Script or add-in from my computer", choose this
+file's folder, select VexoClip_Fusion and click Run.
 
-Model axes: X = left to right, Y = toward the back of the desk, Z = up.
-The desk top is Z = 0 and the desk's front edge is Y = 0.
+The timeline gets one named sketch and one extrude per step (see STEPS):
+   1 Tray            2 Pen cup          3 Pen pocket       4 Divider fin
+   5 Pen divider     6 Phone slot       7 Cable notch      8 Desk clamp
+   9 Bag hook       10 Screw hole      11 Nut trap        12 VEXO logo
 
-User Parameters (Modify > Change Parameters) drive the extrusions:
-  baseT, standW, braceW, cupH, clampX0, clampW, hookW, nutDepth, logoDepth
-The sketch outlines (stand and brace profiles, clamp C-shape, hook, pockets, logo) are
-drawn to fit the starting values in PARAMS below. To change those shapes,
-edit the sketch, or change PARAMS and run the script again in a new design.
+Axes: X left to right, Y toward the back of the desk, Z up.
+The desk top is Z = 0 and its front edge is Y = 0.
 
-The VEXO logo is drawn as sketch geometry (not a font), so it looks the same
-in Fusion, the STEP and the STL.
+User Parameters (Modify > Change Parameters) drive every extrude distance and
+offset: trayH, cupH, floorT, finT, penX0, dividerH, slotX0, slotLen, clampX0,
+clampW, hookW, nutDepth, logoDepth. The outlines inside the sketches are drawn
+to fit the starting values in PARAMS; edit a sketch to change its shape, or
+change PARAMS and run the script again in a new design.
+
+The logo is drawn as lines and arcs (not a font), so Fusion, the STEP and
+the STL all show the same logo.
 
 All sizes are millimetres.
 """
 import math
 
 PARAMS = {
-    # overall
-    "width": 150.0,          # left to right
-    "front_y": -12.0,        # front face (in front of the desk edge)
-    "back_y": 70.0,          # back edge on the desk
-    "base_t": 6.0,           # base plate on the desk
-    "corner_r": 10.0,        # rounded corners on the right side
-    # device stand (phone and iPad)
-    "stand_w": 88.0,         # width of the stand, from the left side
-    "lip_h": 12.0,           # front lip above the ledge
-    "lip_t": 8.0,            # front lip thickness
-    "device_gap": 14.0,      # room for the device in a case (iPad / phone)
-    "rest_angle": 70.0,      # back rest angle from the desk
-    "rest_len": 82.0,        # back rest length
-    "rest_t": 6.0,           # back rest thickness
-    "brace_foot_y": 62.0,    # where the brace meets the base
-    "brace_w": 36.0,         # width of the centre brace behind the back rest
-    "brace_wall": 7.0,       # wall left around the cut-out in the brace
-    "notch_w": 22.0,         # charging cable notch in the lip
-    # pen cup
-    "cup_h": 68.0,
-    "cup_wall": 4.0,
-    "cup_divider_y": 26.0,   # front pocket / back pockets split
-    "pocket_r": 4.0,
-    # desk clamp
-    "clamp_x0": 40.0,
-    "clamp_w": 70.0,
-    "desk_max": 45.0,        # thickest desk it fits
-    "jaw_t": 16.0,           # lower jaw thickness
-    "jaw_len": 48.0,         # lower jaw reach under the desk
-    "gusset": 6.0,           # chamfer in the inside corner of the C
-    "screw_y": 30.0,         # M10 clamp screw position
+    # tray
+    "width": 140.0,
+    "front_y": -20.0,        # tray front, in front of the desk edge
+    "back_y": 62.0,
+    "corner_r": 14.0,
+    "tray_h": 18.0,          # phone shelf height (top of the tray)
+    "floor_t": 4.0,          # pen cup floor
+    # pen cup and fin
+    "pen_x0": 78.0,          # pen cup starts here (right of the fin)
+    "fin_t": 8.0,            # divider fin thickness
+    "fin_h": 54.0,           # fin height at the back
+    "cup_h": 40.0,
+    "cup_wall": 3.5,
+    "divider_y": 22.0,       # pen divider position (front / back pockets)
+    "divider_t": 3.0,
+    "divider_h": 28.0,
+    # phone / iPad slot
+    "slot_front_y": -8.0,
+    "slot_w": 13.0,          # fits a phone or an iPad in a case
+    "slot_floor": 4.0,       # slot bottom above the desk
+    "slot_tilt": 12.0,       # degrees the slot leans back
+    "slot_x0": 5.0,
+    "slot_len": 62.0,
+    "notch_x0": 30.0,        # charging cable notch through the front
+    "notch_w": 10.0,
+    # clamp
+    "clamp_x0": 34.0,
+    "clamp_w": 56.0,
+    "spine_front_y": -16.0,  # front of the clamp block (set back from the tray)
+    "desk_max": 45.0,        # thickest desk
+    "jaw_t": 16.0,
+    "jaw_len": 42.0,
+    "gusset": 5.0,
+    "screw_y": 26.0,
     "screw_d": 10.5,
-    "nut_af": 17.2,          # M10 nut across flats + clearance
+    "nut_af": 17.2,
     "nut_depth": 8.0,
-    # bag hook
-    "hook_w": 34.0,
-    "hook_reach": 40.0,      # from the clamp face to the inside of the tip
-    "hook_t": 14.0,          # arm thickness (vertical)
-    "hook_tip_t": 12.0,
-    "hook_tip_h": 17.0,      # tip rises this much above the arm
+    # hook
+    "hook_w": 24.0,
+    "hook_stroke": 13.0,
+    "hook_inner_r": 12.0,
+    "hook_top_z": -48.0,     # where the hook stem starts inside the clamp
+    "hook_bend_z": -74.0,    # centre of the bend
+    "hook_tip_z": -60.0,     # tip height (before its round cap)
     # logo
-    "logo_cup_h": 10.0,
-    "logo_cup_z": 42.0,
-    "logo_clamp_h": 14.0,
-    "logo_clamp_z": -20.0,
-    "logo_depth": 1.2,
+    "logo_h": 9.0,
+    "logo_z": 21.0,
+    "logo_depth": 0.8,
 }
 
 
@@ -209,20 +216,6 @@ def logo_shapes(h):
     return out
 
 
-# ---------------------------------------------------------------- the parts
-
-def _rest_points(p=PARAMS):
-    f, bt = p["front_y"], p["base_t"]
-    a = math.radians(p["rest_angle"])
-    u, n = (math.cos(a), math.sin(a)), (math.sin(a), -math.cos(a))
-    p1 = (f + p["lip_t"] + p["device_gap"], bt)
-    p2 = (p1[0] + p["rest_len"] * u[0], p1[1] + p["rest_len"] * u[1])
-    p3 = (p2[0] + p["rest_t"] * n[0], p2[1] + p["rest_t"] * n[1])
-    s = (p3[1] - bt) / math.sin(a)
-    q = (p3[0] - s * u[0], bt)                 # back face of the rest meets the base
-    return p1, p2, p3, q
-
-
 def _arc_corner(corner, a, b, r):
     """Round a polygon corner: returns (start, mid, end) of an arc of radius r
     tangent to the edges corner->a and corner->b."""
@@ -265,95 +258,73 @@ def rounded_poly(pts, radii):
     return {"start": start, "segs": out}
 
 
-def stand_profile(p=PARAMS):
-    """Side profile (Y, Z) of the front lip, ledge and back rest (rounded tops)."""
-    f, bt = p["front_y"], p["base_t"]
-    lip_back = f + p["lip_t"]
-    top = bt + p["lip_h"]
-    rl = p["lip_t"] / 2
-    p1, p2, p3, q = _rest_points(p)
-    a = math.radians(p["rest_angle"])
-    u = (math.cos(a), math.sin(a))
-    mid_rest = ((p2[0] + p3[0]) / 2 + u[0] * p["rest_t"] / 2, (p2[1] + p3[1]) / 2 + u[1] * p["rest_t"] / 2)
-    return shape({"start": (f, 0.0), "segs": [
-        ("L", (f, top - rl)), ("A", (f + rl, top), (lip_back, top - rl)),
-        ("L", (lip_back, bt)), ("L", p1), ("L", p2), ("A", mid_rest, p3),
-        ("L", q), ("L", (q[0], 0.0)), ("L", (f, 0.0))]})
+# ---------------------------------------------------------------- the parts
 
-
-def brace_profile(p=PARAMS):
-    """Side profile (Y, Z) of the brace behind the back rest, with a cut-out."""
-    bt = p["base_t"]
-    _, _, p3, q = _rest_points(p)
-    foot = (p["brace_foot_y"], bt)
-    tri = [q, foot, p3]
-    la, lb, lc = math.dist(tri[1], tri[2]), math.dist(tri[0], tri[2]), math.dist(tri[0], tri[1])
-    per = la + lb + lc
-    inc = ((la * tri[0][0] + lb * tri[1][0] + lc * tri[2][0]) / per,
-           (la * tri[0][1] + lb * tri[1][1] + lc * tri[2][1]) / per)
-    ar = abs((tri[1][0] - tri[0][0]) * (tri[2][1] - tri[0][1]) - (tri[2][0] - tri[0][0]) * (tri[1][1] - tri[0][1])) / 2
-    r = 2 * ar / per
-    k = (r - p["brace_wall"]) / r
-    holes = []
-    if k > 0.2:
-        holes.append(poly_path([(inc[0] + (x - inc[0]) * k, inc[1] + (y - inc[1]) * k) for x, y in tri]))
-    return shape(poly_path(tri), holes)
-
-
-def base_shape(p=PARAMS):
+def tray_shape(p=PARAMS):
     r = p["corner_r"]
-    return shape(rrect_path(0, p["front_y"], p["width"], p["back_y"], (0, r, r, 0)))
-
-
-def notch_shape(p=PARAMS):
-    c, w = p["stand_w"] / 2, p["notch_w"]
-    return shape(poly_path([(c - w / 2, p["front_y"] - 1), (c + w / 2, p["front_y"] - 1),
-                            (c + w / 2, p["front_y"] + p["lip_t"] + 1), (c - w / 2, p["front_y"] + p["lip_t"] + 1)]))
+    return shape(rrect_path(0, p["front_y"], p["width"], p["back_y"], (r,) * 4))
 
 
 def cup_shape(p=PARAMS):
     r = p["corner_r"]
-    return shape(rrect_path(p["stand_w"], p["front_y"], p["width"], p["back_y"], (0, r, r, 0)))
+    return shape(rrect_path(p["pen_x0"], p["front_y"], p["width"], p["back_y"], (0, r, r, 0)))
 
 
-def pocket_shapes(p=PARAMS):
-    w, r = p["cup_wall"], p["pocket_r"]
-    x0, x1 = p["stand_w"] + w, p["width"] - w
-    y0, y1, yd = p["front_y"] + w, p["back_y"] - w, p["cup_divider_y"]
-    xm = (x0 + x1) / 2
-    return [shape(rrect_path(x0, y0, x1, yd - w / 2, (r,) * 4)),
-            shape(rrect_path(x0, yd + w / 2, xm - w / 2, y1, (r,) * 4)),
-            shape(rrect_path(xm + w / 2, yd + w / 2, x1, y1, (r,) * 4))]
+def pocket_shape(p=PARAMS):
+    w, r = p["cup_wall"], p["corner_r"] - p["cup_wall"]
+    return shape(rrect_path(p["pen_x0"], p["front_y"] + w, p["width"] - w, p["back_y"] - w, (2, r, r, 2)))
+
+
+def fin_profile(p=PARAMS):
+    """Side profile (Y, Z) of the divider fin: tall at the back, sweeping down to the front."""
+    f, b = p["front_y"], p["back_y"]
+    pts = [(f, 0.0), (b, 0.0), (b, p["fin_h"]), (f + 30.0, p["fin_h"]), (f, p["cup_h"])]
+    return shape(rounded_poly(pts, [0, 0, 10, 25, 6]))
+
+
+def divider_shape(p=PARAMS):
+    y, t = p["divider_y"], p["divider_t"]
+    return shape(poly_path([(p["pen_x0"], y), (p["width"] - 1, y), (p["width"] - 1, y + t), (p["pen_x0"], y + t)]))
+
+
+def slot_profile(p=PARAMS):
+    """Side profile (Y, Z) of the angled device slot cut into the shelf."""
+    y0, w, z0 = p["slot_front_y"], p["slot_w"], p["slot_floor"]
+    top = p["tray_h"] + 2
+    d = (top - z0) * math.tan(math.radians(p["slot_tilt"]))
+    return shape(poly_path([(y0, z0), (y0 + w, z0), (y0 + w + d, top), (y0 + d, top)]))
+
+
+def notch_profile(p=PARAMS):
+    f = p["front_y"]
+    return shape(poly_path([(f - 1, p["slot_floor"]), (p["slot_front_y"] + 1, p["slot_floor"]),
+                            (p["slot_front_y"] + 1, p["tray_h"] + 1), (f - 1, p["tray_h"] + 1)]))
 
 
 def clamp_profile(p=PARAMS):
-    """C-shape side profile (Y, Z): front wall in front of the desk edge, lower jaw under it."""
-    f, d, j, g = p["front_y"], p["desk_max"], p["jaw_t"], p["gusset"]
+    """C-shaped clamp block (Y, Z): front spine in front of the desk edge, jaw under the desk."""
+    f, d, j, g = p["spine_front_y"], p["desk_max"], p["jaw_t"], p["gusset"]
     pts = [(f, 0.0), (0.0, 0.0), (0.0, -d + g), (g, -d), (p["jaw_len"], -d),
            (p["jaw_len"], -d - j), (f, -d - j)]
-    return shape(rounded_poly(pts, [0, 0, 3, 3, 5, 5, 0]))
+    return shape(rounded_poly(pts, [0, 0, 3, 3, 6, 6, 10]))
 
 
 def hook_profile(p=PARAMS):
-    """J-hook side profile (Y, Z) on the front of the clamp, level with the jaw,
-    with a round tip and rounded corners so it does not cut into bag straps."""
-    f = p["front_y"]
-    zb = -p["desk_max"] - p["jaw_t"]
-    zt = zb + p["hook_t"]
-    yi = f - p["hook_reach"]
-    yo = yi - p["hook_tip_t"]
-    ztip = zt + p["hook_tip_h"]
-    r = p["hook_tip_t"] / 2
-    body = rounded_poly([(f, zb), (yo, zb), (yo, ztip - r), (yi, ztip - r), (yi, zt), (f, zt)],
-                        [0, 12, 0, 0, 5, 0])
-    # replace the flat top of the tip with a half circle
-    segs, out = body["segs"], []
-    for sg in segs:
-        if sg[0] == "L" and abs(sg[1][0] - yi) < 1e-9 and abs(sg[1][1] - (ztip - r)) < 1e-9:
-            out.append(("A", (yi - r, ztip), sg[1]))
-        else:
-            out.append(sg)
-    return shape({"start": body["start"], "segs": out})
+    """Round J-hook (Y, Z) hanging from the front of the clamp."""
+    f, s, ri = p["spine_front_y"], p["hook_stroke"], p["hook_inner_r"]
+    ro = ri + s
+    yc, zc = f - ri, p["hook_bend_z"]
+    zt, ztip = p["hook_top_z"], p["hook_tip_z"]
+    back = f + s
+    return shape({"start": (back, zt), "segs": [
+        ("L", (back, zc)),
+        ("A", (yc, zc - ro), (yc - ro, zc)),          # outside of the bend
+        ("L", (yc - ro, ztip)),
+        ("A", (yc - ro + s / 2, ztip + s / 2), (yc - ri, ztip)),   # round tip
+        ("L", (yc - ri, zc)),
+        ("A", (yc, zc - ri), (f, zc)),                 # inside of the bend
+        ("L", (f, zt)),
+        ("L", (back, zt))]})
 
 
 def screw_center(p=PARAMS):
@@ -374,10 +345,55 @@ def nut_shape(p=PARAMS):
                              cy + R * math.sin(math.radians(30 + 60 * i))) for i in range(6)]))
 
 
-def logo_places(p=PARAMS):
-    """(name, centre X, centre Z, letter height) for each logo on the front face."""
-    return [("11 VEXO logo (front)", (p["stand_w"] + p["width"]) / 2, p["logo_cup_z"], p["logo_cup_h"]),
-            ("12 VEXO logo (clamp)", p["clamp_x0"] + p["clamp_w"] / 2, p["logo_clamp_z"], p["logo_clamp_h"])]
+def logo_place(p=PARAMS):
+    """Centre X, Z and letter height of the logo on the front of the pen cup."""
+    return (p["pen_x0"] + p["width"]) / 2, p["logo_z"], p["logo_h"]
+
+
+USER_PARAMS = [  # (Fusion name, PARAMS key, note)
+    ("trayH", "tray_h", "Phone shelf / tray height"),
+    ("cupH", "cup_h", "Pen cup height"),
+    ("floorT", "floor_t", "Pen cup floor thickness"),
+    ("finT", "fin_t", "Divider fin thickness"),
+    ("penX0", "pen_x0", "Pen cup start from the left side"),
+    ("dividerH", "divider_h", "Pen divider height"),
+    ("slotX0", "slot_x0", "Phone slot start from the left side"),
+    ("slotLen", "slot_len", "Phone slot length"),
+    ("clampX0", "clamp_x0", "Clamp distance from the left side"),
+    ("clampW", "clamp_w", "Clamp width"),
+    ("hookW", "hook_w", "Bag hook width"),
+    ("nutDepth", "nut_depth", "M10 nut pocket depth"),
+    ("logoDepth", "logo_depth", "How far the logo stands out"),
+]
+
+
+def STEPS(p=PARAMS):
+    """Build order. plane: XY (extrude up Z) or YZ (extrude along +X).
+    dist / start: (Fusion expression, value in mm)."""
+    jaw_bottom = -(p["desk_max"] + p["jaw_t"])
+    hook_x0 = p["clamp_x0"] + (p["clamp_w"] - p["hook_w"]) / 2
+    return [
+        dict(name="1 Tray", plane="XY", shapes=[tray_shape(p)], op="new", dist=("trayH", p["tray_h"])),
+        dict(name="2 Pen cup", plane="XY", shapes=[cup_shape(p)], op="join", dist=("cupH", p["cup_h"])),
+        dict(name="3 Pen pocket", plane="XY", shapes=[pocket_shape(p)], op="cut",
+             dist=("cupH", p["cup_h"]), start=("floorT", p["floor_t"])),
+        dict(name="4 Divider fin", plane="YZ", shapes=[fin_profile(p)], op="join",
+             dist=("finT", p["fin_t"]), start=("penX0 - finT", p["pen_x0"] - p["fin_t"])),
+        dict(name="5 Pen divider", plane="XY", shapes=[divider_shape(p)], op="join",
+             dist=("dividerH", p["divider_h"])),
+        dict(name="6 Phone slot", plane="YZ", shapes=[slot_profile(p)], op="cut",
+             dist=("slotLen", p["slot_len"]), start=("slotX0", p["slot_x0"])),
+        dict(name="7 Cable notch", plane="YZ", shapes=[notch_profile(p)], op="cut",
+             dist=(f"{p['notch_w']} mm", p["notch_w"]), start=(f"{p['notch_x0']} mm", p["notch_x0"])),
+        dict(name="8 Desk clamp", plane="YZ", shapes=[clamp_profile(p)], op="join",
+             dist=("clampW", p["clamp_w"]), start=("clampX0", p["clamp_x0"])),
+        dict(name="9 Bag hook", plane="YZ", shapes=[hook_profile(p)], op="join",
+             dist=("hookW", p["hook_w"]), start=("clampX0 + (clampW - hookW) / 2", hook_x0)),
+        dict(name="10 Screw hole", plane="XY", shapes=[screw_shape(p)], op="cut",
+             dist=(f"{p['jaw_t']} mm", p["jaw_t"]), start=(f"{jaw_bottom} mm", jaw_bottom)),
+        dict(name="11 Nut trap", plane="XY", shapes=[nut_shape(p)], op="cut",
+             dist=("nutDepth", p["nut_depth"]), start=(f"{jaw_bottom} mm", jaw_bottom)),
+    ]
 
 
 # ---------------------------------------------------------------- Fusion
@@ -398,28 +414,18 @@ def run(context):
         design.designType = adsk.fusion.DesignTypes.ParametricDesignType
         V = adsk.core.ValueInput
         CM = 0.1
-        NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
-        JOIN = adsk.fusion.FeatureOperations.JoinFeatureOperation
-        CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
+        OPS = {"new": adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
+               "join": adsk.fusion.FeatureOperations.JoinFeatureOperation,
+               "cut": adsk.fusion.FeatureOperations.CutFeatureOperation}
+        NEW, JOIN = OPS["new"], OPS["join"]
         p = PARAMS
         comp = design.rootComponent
         ext = comp.features.extrudeFeatures
         state = {"body": None}
 
-        # 0. User parameters
         user = design.userParameters
-        for name, val, note in [
-            ("baseT", p["base_t"], "Base plate thickness"),
-            ("standW", p["stand_w"], "Device stand width"),
-            ("braceW", p["brace_w"], "Brace width behind the back rest"),
-            ("cupH", p["cup_h"], "Pen cup height"),
-            ("clampX0", p["clamp_x0"], "Clamp distance from the left side"),
-            ("clampW", p["clamp_w"], "Clamp width"),
-            ("hookW", p["hook_w"], "Bag hook width"),
-            ("nutDepth", p["nut_depth"], "M10 nut pocket depth"),
-            ("logoDepth", p["logo_depth"], "How far the logo stands out"),
-        ]:
-            expr = f"{val} mm"
+        for name, key, note in USER_PARAMS:
+            expr = f"{p[key]} mm"
             existing = user.itemByName(name)
             if existing:
                 existing.expression = expr
@@ -464,7 +470,6 @@ def run(context):
                     draw_path(sk, hp, to3d)
                     holes.append(area(hp) * CM * CM)
             return sk, holes
-
         def extrude(sk, holes, op, name, distance, start=None, axis=None):
             coll = adsk.core.ObjectCollection.create()
             for i in range(sk.profiles.count):
@@ -493,55 +498,41 @@ def run(context):
                 state["body"].name = "VEXO Desk Clip"
             return feat
 
-        XY, YZ = comp.xYConstructionPlane, comp.yZConstructionPlane
-        on_xy = lambda uv: (uv[0], uv[1], 0.0)
-        on_yz = lambda uv: (0.0, uv[0], uv[1])
-        X_AXIS = (1, 0, 0)
-
-        def step(name, plane, shapes, to3d, op, distance, start=None, axis=None):
+        planes = {"XY": (comp.xYConstructionPlane, lambda uv: (uv[0], uv[1], 0.0), None),
+                  "YZ": (comp.yZConstructionPlane, lambda uv: (0.0, uv[0], uv[1]), (1, 0, 0))}
+        for st in STEPS(p):
             try:
-                sk, holes = sketch(name, plane, shapes, to3d)
-                extrude(sk, holes, op, name[name.index(" ") + 1:], distance, start, axis)
+                plane, to3d, axis = planes[st["plane"]]
+                sk, holes = sketch(st["name"], plane, st["shapes"], to3d)
+                start = st.get("start")
+                extrude(sk, holes, OPS[st["op"]], st["name"].split(" ", 1)[1], st["dist"][0],
+                        start[0] if start else None, axis)
             except Exception as e:
-                warnings.append(f"{name}: {e}")
+                warnings.append(f"{st['name']}: {e}")
 
-        step("1 Base plate", XY, [base_shape(p)], on_xy, NEW, "baseT")
-        step("2 Device stand", YZ, [stand_profile(p)], on_yz, JOIN, "standW", axis=X_AXIS)
-        step("3 Brace", YZ, [brace_profile(p)], on_yz, JOIN, "braceW",
-             start="(standW - braceW) / 2", axis=X_AXIS)
-        step("4 Cable notch", XY, [notch_shape(p)], on_xy, CUT, f"{p['lip_h'] + 1} mm", start="baseT")
-        step("5 Pen cup", XY, [cup_shape(p)], on_xy, JOIN, "cupH")
-        step("6 Pen pockets", XY, pocket_shapes(p), on_xy, CUT, "cupH", start="baseT")
-        step("7 Desk clamp", YZ, [clamp_profile(p)], on_yz, JOIN, "clampW", start="clampX0", axis=X_AXIS)
-        step("8 Bag hook", YZ, [hook_profile(p)], on_yz, JOIN, "hookW",
-             start="clampX0 + (clampW - hookW) / 2", axis=X_AXIS)
-        jaw_bottom = f"-({p['desk_max'] + p['jaw_t']} mm)"
-        step("9 Screw hole", XY, [screw_shape(p)], on_xy, CUT, f"{p['jaw_t']} mm", start=jaw_bottom)
-        step("10 Nut trap", XY, [nut_shape(p)], on_xy, CUT, "nutDepth", start=jaw_bottom)
-
-        # 10-11. Logo: sketched on the front face, standing out by logoDepth
-        f = p["front_y"]
-        for name, cx, cz, h in logo_places(p):
-            try:
-                hits = comp.findBRepUsingPoint(P3((cx, f, cz)),
-                                               adsk.fusion.BRepEntityTypes.BRepFaceEntityType, 0.01, True)
-                face = hits.item(0)
-                sk = comp.sketches.addWithoutEdges(face)
-                sk.name = name
-                to3d = lambda uv, cx=cx, cz=cz: (cx + uv[0], f, cz + uv[1])
-                holes = []
-                for sh in logo_shapes(h):
-                    draw_path(sk, sh["outer"], to3d)
-                    for hp in sh["holes"]:
-                        draw_path(sk, hp, to3d)
-                        holes.append(area(hp) * CM * CM)
-                extrude(sk, holes, JOIN, name[name.index(" ") + 1:], "logoDepth", axis=(0, -1, 0))
-            except Exception as e:
-                warnings.append(f"{name}: {e}")
+        # 12. Logo, sketched on the front face of the pen cup
+        try:
+            cx, cz, h = logo_place(p)
+            f = p["front_y"]
+            hits = comp.findBRepUsingPoint(P3((cx, f, cz)),
+                                           adsk.fusion.BRepEntityTypes.BRepFaceEntityType, 0.01, True)
+            sk = comp.sketches.addWithoutEdges(hits.item(0))
+            sk.name = "12 VEXO logo"
+            to3d = lambda uv: (cx + uv[0], f, cz + uv[1])
+            holes = []
+            for sh in logo_shapes(h):
+                draw_path(sk, sh["outer"], to3d)
+                for hp in sh["holes"]:
+                    draw_path(sk, hp, to3d)
+                    holes.append(area(hp) * CM * CM)
+            extrude(sk, holes, JOIN, "VEXO logo", "logoDepth", axis=(0, -1, 0))
+        except Exception as e:
+            warnings.append(f"12 VEXO logo: {e}")
 
         app.activeViewport.fit()
         msg = ("VEXO desk clip built in 12 steps (see the timeline).\n"
-               "Modify > Change Parameters to edit the sizes.")
+               "Modify > Change Parameters to edit the sizes.\n"
+               "File > Export > STL (or 3MF) to print.")
         if warnings:
             msg += "\n\nThese steps had a problem (send me this message):\n- " + "\n- ".join(warnings)
         ui.messageBox(msg)
