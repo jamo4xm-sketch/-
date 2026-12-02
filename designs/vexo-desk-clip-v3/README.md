@@ -42,9 +42,37 @@ Open > Open from my computer, choose this file, then File > Save to keep it as
 a Fusion design. To print a part, right-click its body > Save As Mesh (STL or
 3MF).
 
-The STEP has no timeline, because the fillets and sweeps are built with
-CadQuery in `build.py`. The v2 Fusion script (`../vexo-desk-clip`) does still
-build the earlier boxier version step by step.
+The STEP has no timeline. For a design with its full history, use the Fusion
+script below.
+
+## Fusion design with history
+
+`VEXO_Desk_Clip_Fusion.py` builds this same design inside Fusion in 37 named
+timeline steps (sketches, extrudes, fillets and combines), so every step can be
+opened and edited later.
+
+1. Put the file in a folder of its own named `VEXO_Desk_Clip_Fusion`.
+2. In Fusion: File > New Design.
+3. Utilities > Add-Ins > Scripts and Add-Ins > **+** > *Script or add-in from
+   my computer*, and choose that folder.
+4. Select **VEXO_Desk_Clip_Fusion** and click **Run**.
+5. File > Save. It is now a normal Fusion design with its history.
+
+Modify > Change Parameters holds the main sizes: `tubH`, `lowH`, `floorT`,
+`dividerH`, `wellDrop`, `clampX0`, `clampW`, `hookW`, `supportX0`, `supportW`,
+`grooveX0`, `grooveL`, `nutH`, `knobH`, `shaftLen`, `padH`, `logoDepth`, and the
+fillet radii `rimR`, `zoneR`, `floorR`, `hookEdgeR`. They drive the extrude
+distances, offsets and fillets. The outlines inside each sketch are drawn to
+fit; to change an outline, double-click its sketch in the timeline and edit it.
+
+If a step fails, the script carries on and lists the failed steps in its
+closing message.
+
+The script's steps were run through CadQuery with the same operations, and they
+give the same shape as `VEXO_Desk_Clip.step`. It leaves out the 0.9 mm
+softening on the wall tops, and Fusion's threads are the ISO size, not the
+printing clearance in `print/`. The script itself has not been run in Fusion
+here.
 
 ## Print
 
