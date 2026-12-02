@@ -1,7 +1,8 @@
 """VEXO desk clip (v2, matches the client's product images): one printed piece.
 
   * a rounded tray that sits on the desk and overhangs its front edge
-  * a flat phone / iPad shelf on the left with an angled slot for the device
+  * a phone / iPad stand on the left shelf: front lip, ledge and a sloped back
+    rest with a rounded top (no slot)
   * a tall, curved divider fin and a pen cup on the right (with a divider)
   * a clamp block under the front; a printed M20 screw with a knob comes up
     from below through a printed nut (in a pocket on top of the jaw) and
@@ -15,7 +16,7 @@ file's folder, select VexoClip_Fusion and click Run.
 
 The timeline gets one named sketch and one extrude per step (see STEPS):
    1 Tray            2 Pen cup          3 Pen pocket       4 Divider fin
-   5 Pen divider     6 Phone slot       7 Cable notch      8 Desk clamp
+   5 Pen divider     6 Phone stand      7 Cable notch      8 Desk clamp
    9 Bag hook       10 Nut pocket      11 Screw hole      12 VEXO logo
   13 Nut            14 Nut bore        15 Nut thread      16 Knob
   17 Screw shaft    18 Screw thread    19 Pad pin         20 Pad
@@ -30,7 +31,7 @@ Axes: X left to right, Y toward the back of the desk, Z up.
 The desk top is Z = 0 and its front edge is Y = 0.
 
 User Parameters (Modify > Change Parameters) drive every extrude distance and
-offset: trayH, cupH, floorT, finT, penX0, dividerH, slotX0, slotLen, clampX0,
+offset: trayH, cupH, floorT, finT, penX0, dividerH, standX0, standW, clampX0,
 clampW, hookW, nutH, knobH, shaftLen, padH, logoDepth. The outlines inside the sketches are drawn
 to fit the starting values in PARAMS; edit a sketch to change its shape, or
 change PARAMS and run the script again in a new design.
@@ -59,14 +60,17 @@ PARAMS = {
     "divider_y": 22.0,       # pen divider position (front / back pockets)
     "divider_t": 3.0,
     "divider_h": 28.0,
-    # phone / iPad slot
-    "slot_front_y": -8.0,
-    "slot_w": 13.0,          # fits a phone or an iPad in a case
-    "slot_floor": 4.0,       # slot bottom above the desk
-    "slot_tilt": 12.0,       # degrees the slot leans back
-    "slot_x0": 5.0,
-    "slot_len": 62.0,
-    "notch_x0": 30.0,        # charging cable notch through the front
+    # phone / iPad stand on the shelf
+    "stand_x0": 10.0,        # stand starts here from the left side
+    "stand_w": 52.0,         # stand width
+    "lip_h": 7.0,            # front lip above the shelf
+    "lip_t": 6.0,
+    "ledge": 13.0,           # room for the device (with a case) between lip and rest
+    "rest_angle": 72.0,      # back rest angle from the shelf
+    "rest_len": 48.0,        # length of the sloped front face
+    "rest_t": 7.0,           # thickness at the top
+    "rest_foot_y": 30.0,     # where the back of the rest meets the shelf
+    "notch_x0": 31.0,        # charging cable notch in the lip
     "notch_w": 10.0,
     # clamp
     "clamp_x0": 34.0,
@@ -310,18 +314,29 @@ def divider_shape(p=PARAMS):
     return shape(poly_path([(p["pen_x0"], y), (p["width"] - 1, y), (p["width"] - 1, y + t), (p["pen_x0"], y + t)]))
 
 
-def slot_profile(p=PARAMS):
-    """Side profile (Y, Z) of the angled device slot cut into the shelf."""
-    y0, w, z0 = p["slot_front_y"], p["slot_w"], p["slot_floor"]
-    top = p["tray_h"] + 2
-    d = (top - z0) * math.tan(math.radians(p["slot_tilt"]))
-    return shape(poly_path([(y0, z0), (y0 + w, z0), (y0 + w + d, top), (y0 + d, top)]))
+def stand_profile(p=PARAMS):
+    """Side profile (Y, Z) of the phone stand on the shelf: rounded front lip,
+    ledge, and a sloped back rest with a rounded top and a sloping back."""
+    f, top = p["front_y"], p["tray_h"]
+    lip_back = f + p["lip_t"]
+    rl = p["lip_t"] / 2
+    a = math.radians(p["rest_angle"])
+    u, n = (math.cos(a), math.sin(a)), (math.sin(a), -math.cos(a))
+    p1 = (lip_back + p["ledge"], top)
+    p2 = (p1[0] + p["rest_len"] * u[0], p1[1] + p["rest_len"] * u[1])
+    p3 = (p2[0] + p["rest_t"] * n[0], p2[1] + p["rest_t"] * n[1])
+    cap = ((p2[0] + p3[0]) / 2 + u[0] * p["rest_t"] / 2, (p2[1] + p3[1]) / 2 + u[1] * p["rest_t"] / 2)
+    foot = (p["rest_foot_y"], top)
+    return shape({"start": (f, top - 1.0), "segs": [
+        ("L", (f, top + p["lip_h"] - rl)), ("A", (f + rl, top + p["lip_h"]), (lip_back, top + p["lip_h"] - rl)),
+        ("L", (lip_back, top)), ("L", p1), ("L", p2), ("A", cap, p3),
+        ("L", foot), ("L", (foot[0], top - 1.0)), ("L", (f, top - 1.0))]})
 
 
-def notch_profile(p=PARAMS):
-    f = p["front_y"]
-    return shape(poly_path([(f - 1, p["slot_floor"]), (p["slot_front_y"] + 1, p["slot_floor"]),
-                            (p["slot_front_y"] + 1, p["tray_h"] + 1), (f - 1, p["tray_h"] + 1)]))
+def notch_shape(p=PARAMS):
+    """Cable notch through the front lip (XY)."""
+    x0, w, f = p["notch_x0"], p["notch_w"], p["front_y"]
+    return shape(poly_path([(x0, f - 1), (x0 + w, f - 1), (x0 + w, f + p["lip_t"] + 1), (x0, f + p["lip_t"] + 1)]))
 
 
 def clamp_profile(p=PARAMS):
@@ -407,8 +422,8 @@ USER_PARAMS = [  # (Fusion name, PARAMS key, note)
     ("finT", "fin_t", "Divider fin thickness"),
     ("penX0", "pen_x0", "Pen cup start from the left side"),
     ("dividerH", "divider_h", "Pen divider height"),
-    ("slotX0", "slot_x0", "Phone slot start from the left side"),
-    ("slotLen", "slot_len", "Phone slot length"),
+    ("standX0", "stand_x0", "Phone stand start from the left side"),
+    ("standW", "stand_w", "Phone stand width"),
     ("clampX0", "clamp_x0", "Clamp distance from the left side"),
     ("clampW", "clamp_w", "Clamp width"),
     ("hookW", "hook_w", "Bag hook width"),
@@ -441,10 +456,10 @@ def STEPS(p=PARAMS):
              dist=("finT", p["fin_t"]), start=("penX0 - finT", p["pen_x0"] - p["fin_t"])),
         dict(name="5 Pen divider", body="clip", plane="XY", shapes=[divider_shape(p)], op="join",
              dist=("dividerH", p["divider_h"])),
-        dict(name="6 Phone slot", body="clip", plane="YZ", shapes=[slot_profile(p)], op="cut",
-             dist=("slotLen", p["slot_len"]), start=("slotX0", p["slot_x0"])),
-        dict(name="7 Cable notch", body="clip", plane="YZ", shapes=[notch_profile(p)], op="cut",
-             dist=(f"{p['notch_w']} mm", p["notch_w"]), start=(f"{p['notch_x0']} mm", p["notch_x0"])),
+        dict(name="6 Phone stand", body="clip", plane="YZ", shapes=[stand_profile(p)], op="join",
+             dist=("standW", p["stand_w"]), start=("standX0", p["stand_x0"])),
+        dict(name="7 Cable notch", body="clip", plane="XY", shapes=[notch_shape(p)], op="cut",
+             dist=(f"{p['lip_h'] + 1} mm", p["lip_h"] + 1), start=("trayH", p["tray_h"])),
         dict(name="8 Desk clamp", body="clip", plane="YZ", shapes=[clamp_profile(p)], op="join",
              dist=("clampW", p["clamp_w"]), start=("clampX0", p["clamp_x0"])),
         dict(name="9 Bag hook", body="clip", plane="YZ", shapes=[hook_profile(p)], op="join",

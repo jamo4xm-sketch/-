@@ -20,8 +20,15 @@ const add=(f,c,m,rough)=>new Promise(res=>L.load(f,geo=>{geo.computeVertexNormal
 const desk=new THREE.Mesh(new THREE.BoxGeometry(420,300,30),new THREE.MeshStandardMaterial({color:0xb98a5a,roughness:0.7}));
 desk.position.set(70,150,-15); desk.receiveShadow=desk.castShadow=true; g.add(desk);
 await add('body.stl',0x34373d,0.35,0.45); await add('logo.stl',0xd8d8dc,0.9,0.25); await add('nut.stl',0x8d9096,0.6,0.35); await add('screw.stl',0x18191b,0.1,0.6);
+// phone leaning on the stand (72 x 8 x 150 mm), bottom on the ledge
+{const ph=new THREE.Group(); const t=-(90-72)*Math.PI/180;
+ const body=new THREE.Mesh(new THREE.BoxGeometry(72,8,150),new THREE.MeshStandardMaterial({color:0x111114,metalness:0.6,roughness:0.3}));
+ body.position.set(0,4,75); body.castShadow=true; ph.add(body);
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(66,142),new THREE.MeshStandardMaterial({color:0x1d2a44,emissive:0x0b1222,roughness:0.15}));
+ scr.rotation.x=Math.PI/2; scr.position.set(0,-0.05,75); ph.add(scr);
+ ph.rotation.x=t; ph.position.set(36,-13.5,18); g.add(ph); window.__ph=ph;}
 const cam=new THREE.PerspectiveCamera(30,W/H,1,5000);
 const out=[];
-for(const v of views){cam.position.set(...v.pos); cam.lookAt(...v.at); r.render(s,cam); out.push(r.domElement.toDataURL('image/png'));}
+for(const v of views){if(window.__ph) window.__ph.visible = v.phone!==false; cam.position.set(...v.pos); cam.lookAt(...v.at); r.render(s,cam); out.push(r.domElement.toDataURL('image/png'));}
 window.__shots=out;
 </script></body></html>

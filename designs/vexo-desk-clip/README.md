@@ -3,7 +3,7 @@
 A desk clip shaped after the client's product images, made of four printed
 parts and no bought hardware:
 
-- **Clip:** a rounded tray with a phone / iPad slot, a curved divider fin, a
+- **Clip:** a rounded tray with a phone / iPad stand (front lip, ledge and sloped back rest), a curved divider fin, a
   pen cup with a divider, the clamp block and a round J-hook for a bag. The
   VEXO logo stands out on the front.
 - **Clamp screw:** M20 × 2.5 printed thread with a knurled knob. It comes up
@@ -40,7 +40,7 @@ ask it to run `VexoClip_Fusion.py` in the open design.
 | Steps | Part |
 |---|---|
 | 1 Tray, 2 Pen cup, 3 Pen pocket, 4 Divider fin, 5 Pen divider | Tray, cup and fin |
-| 6 Phone slot, 7 Cable notch | 13 mm slot leaning back 12°, plus a cable gap |
+| 6 Phone stand, 7 Cable notch | Rounded front lip, 13 mm ledge, back rest leaning back at 72° with a rounded top, and a cable gap in the lip |
 | 8 Desk clamp, 9 Bag hook | C-clamp block and round J-hook |
 | 10 Nut pocket, 11 Screw hole | Hex pocket on top of the jaw, Ø21 mm hole through it |
 | 12 VEXO logo | Logo on the front of the pen cup, 0.8 mm raised |
@@ -49,7 +49,7 @@ ask it to run `VexoClip_Fusion.py` in the open design.
 | 20 Pad, 21 Pad socket | Ø30 mm pad |
 
 Sizes are in **Modify > Change Parameters**: `trayH`, `cupH`, `floorT`,
-`finT`, `penX0`, `dividerH`, `slotX0`, `slotLen`, `clampX0`, `clampW`,
+`finT`, `penX0`, `dividerH`, `standX0`, `standW`, `clampX0`, `clampW`,
 `hookW`, `nutH`, `knobH`, `shaftLen`, `padH`, `logoDepth`.
 
 Fusion's threads follow the ISO size (6H / 6g), which can be tight for a
@@ -78,8 +78,8 @@ it all day. Printing the clip on its side runs the layers along the clamp and
 the hook, which is their strong direction. The screw and nut print upright so
 the threads come out clean.
 
-Approximate material: clip 295 cm³, screw 32 cm³, nut 5 cm³, pad 4 cm³ of
-solid volume (about 220 to 260 g with the settings above).
+Approximate material: clip 355 cm³, screw 32 cm³, nut 5 cm³, pad 4 cm³ of
+solid volume (about 260 to 300 g with the settings above).
 
-Size: 140 wide × 115 deep; 58 mm above the desk, and the hook and knob hang
+Size: 140 wide × 115 deep; the stand rises 65 mm above the desk, and the hook and knob hang
 about 105 mm below the desk top.
