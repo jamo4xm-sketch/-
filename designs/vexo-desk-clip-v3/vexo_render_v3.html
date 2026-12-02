@@ -1,0 +1,34 @@
+<!doctype html><html><body style="margin:0;background:#1b1d22">
+<script type="module">
+import * as THREE from './three.module.js';
+import {STLLoader} from './STLLoader.js';
+const W=1100,H=900;
+const views = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H); r.setPixelRatio(1); r.shadowMap.enabled=true; document.body.appendChild(r.domElement);
+const s=new THREE.Scene(); s.background=new THREE.Color(0xe9e6e1);
+const g=new THREE.Group(); g.rotation.x=-Math.PI/2; s.add(g);
+s.add(new THREE.HemisphereLight(0xffffff,0x8a7a66,1.0));
+const d=new THREE.DirectionalLight(0xffffff,2.2); d.position.set(-250,400,-300); d.castShadow=true;
+d.shadow.mapSize.set(2048,2048); Object.assign(d.shadow.camera,{left:-300,right:300,top:300,bottom:-300}); s.add(d);
+const d2=new THREE.DirectionalLight(0xffeedd,0.8); d2.position.set(300,150,-200); s.add(d2);
+const L=new STLLoader();
+const add=(f,c,m,rough)=>new Promise(res=>L.load(f,geo=>{geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:rough}));
+ mesh.castShadow=mesh.receiveShadow=true; g.add(mesh); res();}));
+// desk: top at z=0, front edge y=0, 32 mm thick
+const desk=new THREE.Mesh(new THREE.BoxGeometry(420,300,30),new THREE.MeshStandardMaterial({color:0xb98a5a,roughness:0.7}));
+desk.position.set(70,150,-15); desk.receiveShadow=desk.castShadow=true; g.add(desk);
+await add('body.stl',0x34373d,0.35,0.45); await add('logo.stl',0xe4e6ea,0.25,0.3); await add('nut.stl',0x8d9096,0.6,0.35); await add('screw.stl',0x18191b,0.1,0.6);
+// phone leaning on the stand (72 x 8 x 150 mm), bottom on the ledge
+{const ph=new THREE.Group(); const t=-(90-73)*Math.PI/180;
+ const body=new THREE.Mesh(new THREE.BoxGeometry(72,8,150),new THREE.MeshStandardMaterial({color:0x111114,metalness:0.6,roughness:0.3}));
+ body.position.set(0,4,75); body.castShadow=true; ph.add(body);
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(66,142),new THREE.MeshStandardMaterial({color:0x1d2a44,emissive:0x0b1222,roughness:0.15}));
+ scr.rotation.x=Math.PI/2; scr.position.set(0,-0.05,75); ph.add(scr);
+ ph.rotation.x=t; ph.position.set(40,-14.5,13.5); g.add(ph); window.__ph=ph;}
+const cam=new THREE.PerspectiveCamera(30,W/H,1,5000);
+const out=[];
+for(const v of views){if(window.__ph) window.__ph.visible = v.phone!==false; cam.position.set(...v.pos); cam.lookAt(...v.at); r.render(s,cam); out.push(r.domElement.toDataURL('image/png'));}
+window.__shots=out;
+</script></body></html>
