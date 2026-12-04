@@ -471,8 +471,9 @@ if __name__ == "__main__":
     out = os.path.join(HERE, "print")
     os.makedirs(out, exist_ok=True)
     stl = dict(tolerance=0.02, angularTolerance=0.08)
-    ref = body.rotate((0, 0, 0), (0, 1, 0), -90).val().BoundingBox()
-    side = lambda w: w.rotate((0, 0, 0), (0, 1, 0), -90).translate((-ref.xmin, -ref.ymin, -ref.zmin))
+    # stand on the right end (pen well side): most bed contact, least support
+    ref = body.rotate((0, 0, 0), (0, 1, 0), 90).val().BoundingBox()
+    side = lambda w: w.rotate((0, 0, 0), (0, 1, 0), 90).translate((-ref.xmin, -ref.ymin, -ref.zmin))
 
     def flat(w):
         bb = w.val().BoundingBox()
@@ -500,7 +501,8 @@ if __name__ == "__main__":
         d = os.environ["PREVIEW_DIR"]
         cq.exporters.export(body, os.path.join(d, "body.stl"), **stl)
         cq.exporters.export(logo, os.path.join(d, "logo.stl"), **stl)
-        cq.exporters.export(screw.union(pad), os.path.join(d, "screw.stl"), **stl)
+        cq.exporters.export(screw, os.path.join(d, "screw.stl"), **stl)
+        cq.exporters.export(pad, os.path.join(d, "pad.stl"), **stl)
         cq.exporters.export(nut, os.path.join(d, "nut.stl"), **stl)
     for n, w in [("clip", body), ("logo", logo), ("nut", nut), ("screw", screw), ("pad", pad)]:
         v = w.val()

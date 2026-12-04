@@ -80,14 +80,22 @@ here.
 
 ## Print
 
-Ready-made files are in `print/`, all checked watertight:
+Ready-made files are in `print/`, all checked watertight. The full illustrated
+guide (Arabic) is `print/VEXO_Print_Guide.pdf`: orientation, where the supports
+go, slicer settings and assembly.
 
 | File | Orientation | Notes |
 |---|---|---|
-| `clip.stl` + `clip_logo_inlay.stl` | On its left side | Load together as one object; logo in silver (AMS). PETG, 0.2 mm, 6 walls, 40% gyroid, supports |
-| `screw.stl` | Standing on the knob | PETG, 0.16 mm, no supports |
-| `nut.stl` | Flat | PETG, 0.16 mm, no supports |
-| `pad.stl` | Flat side down | PETG or TPU |
+| `VEXO_plate1_clip.3mf` / `clip.stl` | Standing on its right end (pen well side down), 146 × 106 × 172 mm | PLA, 0.2 mm, 5 walls, 35% gyroid, tree supports (30°), 5 mm brim |
+| `clip_logo_inlay.stl` | Same frame as `clip.stl` | Optional: add as a part of the clip for a two-colour logo (AMS) |
+| `VEXO_plate2_screw_nut_pad.3mf` | Screw on its knob, nut and pad flat | PLA, 0.16 mm, 6 walls, 50% gyroid, no supports |
+| `screw.stl`, `nut.stl`, `pad.stl` | As above | Print separately, never in place: 0.25 mm thread clearance would fuse |
+
+Why this orientation: of the six flat orientations it has the most bed contact
+(37.5 cm²) and the least overhang (99.5 cm², of which about 40 cm² needs
+supports from the bed: under the hook and the lower jaw). The hook's J and the
+clamp's C lie within each layer, so the bag load runs along the filament, not
+across layers.
 
 Size: 172 wide × 89 deep (49 mm of it in front of the desk edge). The tub stands 40 mm above the desk; the hook
 and knob hang about 107 mm below the desk top. It fits desks up to about
