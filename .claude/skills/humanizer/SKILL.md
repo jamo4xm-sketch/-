@@ -467,11 +467,47 @@ Remove these outright.
 **After:**
 > Prices are each vendor's published rate. Two vendors publish nothing; call them.
 
+### 26. Corrective framing and reader warnings
+
+**Watch for:** should be treated as [speculative, symbolic, a claim] rather than [established, verified, fact]; the available information does not establish; should not be confused with; it is important to distinguish; this does not necessarily mean
+
+**Problem:** A habit of newer models (from mid-2026): the text stops to tell the reader how to take a source or claim, usually as a "rather than" contrast, or warns that the evidence does not prove something no one claimed. Say what the source says and who says it; let the reader judge. Keep a "not to be confused with" line only when two things really share a name, and put it where the confusion would start. *Weak alone* for the last one.
+
+**Before:**
+> The legend of the floating stone should be treated as a devotional tradition rather than a verified historical event. The available information does not establish when the temple was built.
+
+**After:**
+> Local devotees say the stone once floated. The temple's construction date is not recorded.
+
+### 27. Unfilled placeholders
+
+**Watch for:** [Your Name], [Company], [insert example], [date], YYYY-MM-DD, INSERT_URL, example.com links, "Feel free to replace...", fill-in brackets left in a finished text
+
+**Problem:** The model wrote a template for the user to complete and nobody filled it in. Fill each blank with the real detail, or ask the writer for it. Never leave a bracket or invent a value.
+
+**Before:**
+> Thank you for your time, [Hiring Manager's Name]. I look forward to contributing to [Company Name]'s mission.
+
+**After:**
+> Thank you for your time, Ms. Haddad. I look forward to working on Noor's delivery app.
+
+### 28. Synonym cycling
+
+**Watch for:** one subject renamed in every sentence: "the city... the metropolis... the urban center... the bustling hub"; "the artist... the painter... the visionary"
+
+**Problem:** Older models were pushed away from repeating a word, so they rotate synonyms for the same thing. The reader then wonders whether "the metropolis" is a second place. Pick one name and repeat it, or use a pronoun.
+
+**Before:**
+> Muscat grew quickly after 1970. The capital added new roads, and the coastal metropolis soon spread along the shore. Today the bustling urban hub is home to over a million people.
+
+**After:**
+> Muscat grew quickly after 1970. New roads let the city spread along the shore, and today over a million people live there.
+
 ## F. Writing for the wrong reader
 
 A model writes for a reader who shares no context, because that fits the widest range of cases. A reply in a thread has a reader who already knows the background. Act on this pattern when you can see the surrounding conversation or when the text is clearly a reply; otherwise ask or leave it alone.
 
-### 26. Re-explaining what the reader knows
+### 29. Re-explaining what the reader knows
 
 **Watch for:** a short reply that restates the problem, walks through the diagnosis, and lays out the evidence before it reaches the decision; a query, command, or set of numbers included to prove a plan will work; background the other person wrote or already agreed to; the answer itself sitting in the last line.
 
