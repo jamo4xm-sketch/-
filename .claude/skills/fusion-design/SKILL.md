@@ -45,6 +45,14 @@ Send the user a zip of the folder and the preview, commit and push.
   never stops the build. The script cannot be run here: say so, and ask
   the user to send any error message.
 
+## Forma (fast 3D engine, `forma` skill)
+
+Use Forma (`forma eval --strict ...`, or the `forma` MCP server) for shapes
+the Fusion route handles badly: organic or decorative objects, GLB/3MF for
+web or games, and quick watertight previews. Its STEP opens in Fusion as a
+dumb solid with no timeline, so it never replaces the step-by-step Fusion
+script for parts the user will edit. Install: `npm install -g forma-3d`.
+
 Tools: `/home/user/tools/cad` (uv venv with cadquery, trimesh, matplotlib).
 If missing: `uv venv /home/user/tools/cad && uv pip install --python
 /home/user/tools/cad/bin/python cadquery trimesh`.

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "forma": {
+      "command": "npx",
+      "args": ["-y", "-p", "forma-3d@0.4.5", "forma-3d-mcp"]
+    }
+  }
+}
