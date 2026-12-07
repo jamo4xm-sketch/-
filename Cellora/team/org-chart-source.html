@@ -1,0 +1,81 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Inter:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3836;--teal:#1E8C86;--teal2:#2bb3a8;--sand:#d9a95a;--cream:#f7f2e8;--card:#fffdf8;--ink:#17201f;--mute:#56625f;--line:#e6dccb}
+*{box-sizing:border-box;margin:0}
+body{background:#333}
+.p{width:1920px;height:1080px;background:var(--cream);font-family:"Readex Pro",sans-serif;color:var(--ink);position:relative;overflow:hidden}
+.head{background:var(--deep);color:#fff;height:150px;padding:0 90px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.head::after{content:"";position:absolute;left:380px;top:-160px;width:360px;height:360px;border-radius:50%;border:40px solid rgba(43,179,168,.12)}
+.ttl small{display:block;font-size:22px;color:var(--sand);font-weight:500;margin-bottom:4px}
+.ttl h1{font-size:50px;font-weight:700}
+.brandbox{display:flex;align-items:center;gap:28px;position:relative;z-index:1}
+.brand{font:700 44px Inter,sans-serif;direction:ltr;letter-spacing:-1.5px}
+.injaz{background:#fff;border-radius:16px;padding:8px 12px}.injaz img{display:block;width:128px}
+.ceo{position:absolute;top:205px;left:50%;transform:translateX(-50%);width:600px;background:var(--deep);color:#fff;border-radius:26px;padding:22px 30px;display:flex;align-items:center;gap:22px;box-shadow:0 10px 0 rgba(15,56,54,.15)}
+.ceo .ic{width:76px;height:76px;border-radius:50%;background:var(--sand);display:grid;place-items:center;flex:none}
+.ceo .ic svg{width:44px;height:44px}
+.ceo small{font-size:23px;color:var(--sand);font-weight:600}
+.ceo b{display:block;font-size:40px;font-weight:700;margin:2px 0}
+.ceo span{font-size:21px;opacity:.8}
+svg.lines{position:absolute;inset:0;pointer-events:none}
+.cols{position:absolute;top:465px;right:90px;left:90px;display:grid;grid-template-columns:repeat(5,1fr);gap:28px}
+.col{display:flex;flex-direction:column;gap:26px}
+.dept{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden}
+.dept .top{background:var(--teal);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;line-height:1.3;min-height:100px}
+.dept .top svg{width:36px;height:36px;flex:none}
+.dept.alt .top{background:#b8874a}
+.dept .who{padding:22px 22px 24px}
+.who small{font-size:19px;color:var(--teal);font-weight:600}
+.who b{display:block;font-size:33px;font-weight:700;margin:2px 0 4px}
+.who span{font-size:21px;color:var(--mute);line-height:1.4;display:block}
+.chip{display:inline-block;margin-top:14px;background:#fbeed6;border:1.5px solid var(--sand);color:#7a5520;border-radius:999px;padding:5px 16px;font-size:19px;font-weight:600}
+.mem{background:var(--card);border:2px dashed #cbbfa8;border-radius:18px;padding:18px 22px;position:relative}
+.mem::before{content:"";position:absolute;top:-28px;right:50%;width:2px;height:26px;background:#cbbfa8}
+.mem b{display:block;font-size:28px;font-weight:700}
+.mem span{font-size:20px;color:var(--mute);line-height:1.4;display:block}
+.foot{position:absolute;bottom:0;left:0;right:0;height:72px;background:var(--deep);color:#d8e6e3;display:flex;align-items:center;justify-content:center;gap:40px;font-size:22px}
+.foot i{font-style:normal;color:var(--sand);font-weight:700}
+</style></head><body>
+<div class="p">
+ <div class="head">
+  <div class="ttl"><small>شركة طلابية ضمن برنامج إنجاز عُمان</small><h1>الهيكل التنظيمي</h1></div>
+  <div class="brandbox"><div class="injaz"><img src="../ad/injaz-oman-logo.png"></div><div class="brand">cellora</div></div>
+ </div>
+
+ <svg class="lines" viewBox="0 0 1920 1080"><path d="M960 350 V410 M246 410 H1674 M246 410 V465 M603 410 V465 M960 410 V465 M1317 410 V465 M1674 410 V465" stroke="#1E8C86" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+
+ <div class="ceo">
+  <div class="ic"><svg viewBox="0 0 40 40" fill="#0f3836"><path d="M6 30 4 12l9 7 7-11 7 11 9-7-2 18z"/><rect x="6" y="32" width="28" height="4" rx="2"/></svg></div>
+  <div><small>الرئيسة التنفيذية · قائدة الفريق</small><b>بثينة اليعقوبية</b><span>هندسة طاقة متجددة</span></div>
+ </div>
+
+ <div class="cols">
+  <!-- RTL: first = rightmost -->
+  <div class="col">
+   <div class="dept"><div class="top"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="30" height="22" rx="4"/><circle cx="20" cy="20" r="5"/><path d="M10 14v0M30 26v0"/></svg>المالية والشؤون الإدارية</div>
+    <div class="who"><small>رئيس القسم</small><b>جاسم العامري</b><span>هندسة كهرباء</span><span class="chip">نائب القائدة</span></div></div>
+  </div>
+  <div class="col">
+   <div class="dept"><div class="top"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5h10M17 5v10L8 31a3 3 0 0 0 3 4h18a3 3 0 0 0 3-4l-9-16V5"/><path d="M12 25h16"/></svg>البحث والتطوير والإنتاج</div>
+    <div class="who"><small>رئيسة القسم</small><b>تواب الشهومية</b><span>هندسة طاقة متجددة</span><span class="chip">+ الجودة وتوثيق التجارب</span></div></div>
+   <div class="mem"><b>آدم الشهومي</b><span>مساعد بحث وإنتاج · المشتريات وتجهيز المختبر</span></div>
+  </div>
+  <div class="col">
+   <div class="dept"><div class="top"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 12l-8 8 8 8M26 12l8 8-8 8M22 8l-4 24"/></svg>التقنية والحلول الذكية</div>
+    <div class="who"><small>رئيسة القسم</small><b>ملاك</b><span>هندسة برمجيات · الموقع وربط الحساسات</span></div></div>
+   <div class="mem"><b>أسماء</b><span>الإلكترونيات والحساسات</span><span class="chip">+ التصوير والإعلام المرئي</span></div>
+  </div>
+  <div class="col">
+   <div class="dept"><div class="top"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="13" r="5"/><circle cx="28" cy="15" r="4"/><path d="M4 32a10 9 0 0 1 20 0M24 32a8 7 0 0 1 12-6"/></svg>الموارد البشرية</div>
+    <div class="who"><small>مسؤول القسم</small><b>الوليد الشكيلي</b><span>إدارة أعمال</span><span class="chip">+ التسويق والمبيعات</span></div></div>
+  </div>
+  <div class="col">
+   <div class="dept alt"><div class="top"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 36V6M8 7h22l-5 7 5 7H8"/></svg>الفعاليات والعلاقات العامة</div>
+    <div class="who"><small>مسؤولة القسم</small><b>أمل المنعي</b><span>هندسة كهرباء</span><span class="chip">+ مساندة في الإنتاج</span></div></div>
+  </div>
+ </div>
+
+ <div class="foot"><span><i>٨</i> أعضاء</span><span>·</span><span><i>٥</i> أقسام</span><span>·</span><span>منتجات طبيعية وتركيبات مبتكرة من موارد متجددة</span></div>
+</div>
+</body></html>
