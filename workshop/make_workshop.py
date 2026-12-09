@@ -38,7 +38,7 @@ def hair(t):
 def shapes(title, sub):
     """Compact tag ~59 x 19 mm sized for a 0.4 mm nozzle: every text stroke >= 0.8 mm (two lines),
     gaps >= 0.6 mm (checked with check_printable). Full UTAS emblem 14 mm tall on the left,
-    TITLE (blue) over SUB (orange) on the right, keyring hole on the left end."""
+    TITLE (blue) over SUB (orange) over a thick blue bar on the right, keyring hole on the left end."""
     parts = sorted(getattr(K.logo_full, "geoms", [K.logo_full]), key=lambda g: g.bounds[0])
     s = 14.0 / (K.logo_full.bounds[3] - K.logo_full.bounds[1])
     orange, blue = (affinity.scale(p, s, s, origin=(0, 0)).buffer(-0.1) for p in parts)   # 0.9 mm white gap
@@ -52,12 +52,14 @@ def shapes(title, sub):
     lx = -W / 2 + M_ + lw / 2
     orange, blue = (affinity.translate(p, lx - (lb[0] + lb[2]) / 2, -(lb[1] + lb[3]) / 2) for p in (orange, blue))
     tx = W / 2 - M_ - tw / 2
-    t1 = affinity.translate(t1, tx, 3.25)
-    t2 = affinity.translate(t2, tx, -3.25)
+    # text block (top -> bottom): TITLE 4.5 | 2.0 gap | SUB 4.5 | 0.9 gap | thick blue bar 1.6  = 13.5 mm, centred
+    t1 = affinity.translate(t1, tx, 4.5)
+    t2 = affinity.translate(t2, tx, -2.0)
+    bar = U.rounded_rect(tw, 1.6, 0.5, tx, -5.95)
     body = U.rounded_rect(W, H, 4.0)
     ring, hole = U.ring_tab(-W / 2 - 1.4, 0)
     base = unary_union([body, ring]).difference(hole)
-    return base, unary_union([orange, t2]), unary_union([blue, t1])
+    return base, unary_union([orange, t2]), unary_union([blue, t1, bar])
 
 
 def check_printable(g, stroke=0.8, gap=0.6):
