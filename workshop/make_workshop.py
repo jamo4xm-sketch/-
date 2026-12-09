@@ -31,25 +31,40 @@ def spaced(t):
     return "\u2009".join(t)       # thin spaces = letter spacing
 
 
+def hair(t):
+    return "\u200a".join(t)       # hair spaces: keeps every gap between letters >= 0.6 mm
+
+
 def shapes(title, sub):
-    """Tag 66 x 30 mm: full UTAS emblem on the left (complete, no keyring notch), then
-    3D PRINTING (blue) / WORKSHOP (orange) / small line (blue) on the right, keyring hole on the left end."""
+    """Compact tag ~59 x 19 mm sized for a 0.4 mm nozzle: every text stroke >= 0.8 mm (two lines),
+    gaps >= 0.6 mm (checked with check_printable). Full UTAS emblem 14 mm tall on the left,
+    TITLE (blue) over SUB (orange) on the right, keyring hole on the left end."""
     parts = sorted(getattr(K.logo_full, "geoms", [K.logo_full]), key=lambda g: g.bounds[0])
-    s = 22.0 / (K.logo_full.bounds[3] - K.logo_full.bounds[1])
-    orange, blue = (affinity.scale(p, s, s, origin=(0, 0)) for p in parts)
+    s = 14.0 / (K.logo_full.bounds[3] - K.logo_full.bounds[1])
+    orange, blue = (affinity.scale(p, s, s, origin=(0, 0)).buffer(-0.1) for p in parts)   # 0.9 mm white gap
+    t1 = U.text_shape(hair(title), POPPINS_XB, 4.5, 0, 0)
+    t2 = U.text_shape(hair(sub), POPPINS_XB, 4.5, 0, 0)
+    tw = max(t1.bounds[2] - t1.bounds[0], t2.bounds[2] - t2.bounds[0])
     lb = unary_union([orange, blue]).bounds
-    dx, dy = -19.5 - (lb[0] + lb[2]) / 2, -(lb[1] + lb[3]) / 2
-    orange, blue = (affinity.translate(p, dx, dy) for p in (orange, blue))
-    cx = 10.5
-    t1 = U.text_shape(title, POPPINS_XB, 6.2, cx, 6.6, max_width=37)
-    t2 = U.text_shape(spaced("WORKSHOP"), POPPINS_XB, 5.0, cx, -1.4, max_width=37)
-    rule = box(cx - 18.0, -6.9, cx + 18.0, -6.1)
-    t3 = U.text_shape(sub, POPPINS_B, 3.8, cx, -10.5, max_width=37)
-    W, H = 66.0, 30.0
-    body = U.rounded_rect(W, H, 5.0)
-    ring, hole = U.ring_tab(-W / 2 - 1.4, H / 2 - 6.0)
+    lw = lb[2] - lb[0]
+    M_, GAP = 2.5, 3.0
+    W, H = M_ + lw + GAP + tw + M_, 14.0 + 2 * M_
+    lx = -W / 2 + M_ + lw / 2
+    orange, blue = (affinity.translate(p, lx - (lb[0] + lb[2]) / 2, -(lb[1] + lb[3]) / 2) for p in (orange, blue))
+    tx = W / 2 - M_ - tw / 2
+    t1 = affinity.translate(t1, tx, 3.25)
+    t2 = affinity.translate(t2, tx, -3.25)
+    body = U.rounded_rect(W, H, 4.0)
+    ring, hole = U.ring_tab(-W / 2 - 1.4, 0)
     base = unary_union([body, ring]).difference(hole)
-    return base, unary_union([orange, t2]), unary_union([blue, t1, rule, t3])
+    return base, unary_union([orange, t2]), unary_union([blue, t1])
+
+
+def check_printable(g, stroke=0.8, gap=0.6):
+    """(share of the shape kept by an opening of stroke/2, share added by a closing of gap/2)."""
+    keep = g.buffer(-stroke / 2).buffer(stroke / 2).area / g.area
+    fill = (g.buffer(gap / 2).buffer(-gap / 2).area - g.area) / g.area
+    return round(keep, 3), round(fill, 3)
 
 
 def meshes(title, sub):
@@ -70,13 +85,14 @@ def meshes(title, sub):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--title", default="3D PRINTING")
-    ap.add_argument("--sub", default="UTAS IBRI  \u2022  09.12.2026")
+    ap.add_argument("--sub", default="WORKSHOP")
     ap.add_argument("--count", type=int, default=0)
     ap.add_argument("--bambu", required=True)
     a = ap.parse_args()
     out = os.path.join(HERE, "out")
     os.makedirs(out, exist_ok=True)
     ms, (b2, o2, bl2) = meshes(a.title, a.sub)
+    print("printability blue", check_printable(bl2), "orange", check_printable(o2))
     U.preview(b2, bl2.union(o2), o2, os.path.join(out, "workshop_preview_raw.png"), ("white", "black", "red"))
     allm = trimesh.util.concatenate(ms)
     w, d = allm.extents[:2]
