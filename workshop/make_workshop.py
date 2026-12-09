@@ -23,20 +23,33 @@ FONT = os.path.join(HERE, "IBMPlexSansArabic-Bold.ttf")   # brand font of the UA
 BASE_T, LOGO_TOP, SINK = X.BASE_T, X.LOGO_TOP, X.SINK
 
 
+POPPINS_XB = os.path.join(HERE, "Poppins-ExtraBold.ttf")
+POPPINS_B = os.path.join(HERE, "Poppins-Bold.ttf")
+
+
+def spaced(t):
+    return "\u2009".join(t)       # thin spaces = letter spacing
+
+
 def shapes(title, sub):
-    parts = sorted(getattr(K.logo, "geoms", [K.logo]), key=lambda g: g.bounds[0])
-    s = 19.0 / (K.logo.bounds[3] - K.logo.bounds[1])            # logo 19 mm tall
+    """Tag 66 x 30 mm: full UTAS emblem on the left (complete, no keyring notch), then
+    3D PRINTING (blue) / WORKSHOP (orange) / small line (blue) on the right, keyring hole on the left end."""
+    parts = sorted(getattr(K.logo_full, "geoms", [K.logo_full]), key=lambda g: g.bounds[0])
+    s = 22.0 / (K.logo_full.bounds[3] - K.logo_full.bounds[1])
     orange, blue = (affinity.scale(p, s, s, origin=(0, 0)) for p in parts)
     lb = unary_union([orange, blue]).bounds
-    dx, dy = 17.5 - (lb[0] + lb[2]) / 2, -(lb[1] + lb[3]) / 2     # logo centred at x = +17.5
+    dx, dy = -19.5 - (lb[0] + lb[2]) / 2, -(lb[1] + lb[3]) / 2
     orange, blue = (affinity.translate(p, dx, dy) for p in (orange, blue))
-    t1 = U.text_shape(title, FONT, 7.0, -7.0, 3.6, max_width=30)
-    t2 = U.text_shape(sub, FONT, 4.4, -7.0, -5.6, max_width=30)
-    W, H = 56.0, 25.0
-    body = U.rounded_rect(W, H, 4.0)
-    ring, hole = U.ring_tab(-W / 2 - 1.6, 0)
+    cx = 10.5
+    t1 = U.text_shape(title, POPPINS_XB, 6.2, cx, 6.6, max_width=37)
+    t2 = U.text_shape(spaced("WORKSHOP"), POPPINS_XB, 5.0, cx, -1.4, max_width=37)
+    rule = box(cx - 18.0, -6.9, cx + 18.0, -6.1)
+    t3 = U.text_shape(sub, POPPINS_B, 3.8, cx, -10.5, max_width=37)
+    W, H = 66.0, 30.0
+    body = U.rounded_rect(W, H, 5.0)
+    ring, hole = U.ring_tab(-W / 2 - 1.4, H / 2 - 6.0)
     base = unary_union([body, ring]).difference(hole)
-    return base, orange, unary_union([blue, t1, t2])
+    return base, unary_union([orange, t2]), unary_union([blue, t1, rule, t3])
 
 
 def meshes(title, sub):
@@ -56,8 +69,8 @@ def meshes(title, sub):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--title", default="ورشة عمل")
-    ap.add_argument("--sub", default="٩ ديسمبر ٢٠٢٦")
+    ap.add_argument("--title", default="3D PRINTING")
+    ap.add_argument("--sub", default="UTAS IBRI  \u2022  09.12.2026")
     ap.add_argument("--count", type=int, default=0)
     ap.add_argument("--bambu", required=True)
     a = ap.parse_args()

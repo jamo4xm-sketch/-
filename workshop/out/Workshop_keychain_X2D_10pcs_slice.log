@@ -1,0 +1,9 @@
+[2026-12-09 04:46:11.802754] [0x00007ff8554d9bc0] [warning] [BambuStudio.cpp:1917 run] cli mode, Current BambuStudio Version 02.09.02.62
+[2026-12-09 04:46:11.825266] [0x00007ff8554d9bc0] [warning] [BambuStudio.cpp:3322 run] can not find system preset file: /app/share/BambuStudio/profiles/BBL/machine_full/Bambu Lab X2D 0.4 nozzle.json 
+[2026-12-09 04:46:11.825276] [0x00007ff8554d9bc0] [warning] [BambuStudio.cpp:3344 run] can not find system preset file: /app/share/BambuStudio/profiles/BBL/process_full/0.20mm Standard @BBL X2D.json 
+[2026-12-09 04:46:11.825293] [0x00007ff8554d9bc0] [warning] [BambuStudio.cpp:4605 run] no filament colors found in projects
+[2026-12-09 04:46:11.826179] [0x00007ff8554d9bc0] [warning] [MultiNozzleUtils.cpp:217 load_nozzle_infos_with_compatibility] building nozzle list from filament map and volume types
+[2026-12-09 04:46:13.016939] [0x00007ff8554d9bc0] [error]   [GCodeProcessor.cpp:6045 process_T] Invalid T command (T65279).
+[2026-12-09 04:46:13.016952] [0x00007ff8554d9bc0] [error]   [GCodeProcessor.cpp:6045 process_T] Invalid T command (T65535).
+[2026-12-09 04:46:13.121868] [0x00007ff8554d9bc0] [error]   [BambuStudio.cpp:698 glfw_callback] error_code 65550, description: X11: The DISPLAY environment variable is missing
+[2026-12-09 04:46:13.121894] [0x00007ff8554d9bc0] [error]   [BambuStudio.cpp:7092 operator()] glfwInit return error, code 65550

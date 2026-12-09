@@ -84,6 +84,7 @@ base = Polygon(base.exterior)                      # fill any internal gaps
 base = base.buffer(0.8, resolution=24).buffer(-0.8, resolution=24)
 base = Polygon(base.exterior).difference(hole)
 # keep white logo away from the hole
+logo_full = logo                       # complete emblem (used by other designs)
 logo = logo.difference(hole.buffer(0.8))
 
 bx0, by0, bx1, by1 = base.bounds
