@@ -6,21 +6,21 @@
         "repo": "microsoft/TokenEconomizer"
       }
     },
-    "heydamir": {
+    "impeccable": {
       "source": {
         "source": "github",
-        "repo": "heydamir/unslop"
+        "repo": "pbakaus/impeccable"
       }
     }
   },
   "enabledPlugins": {
     "claude-code-setup@anthropic-plugin-directory": true,
     "tokeneconomizer@tokeneconomizer": true,
-    "unslop@heydamir": true,
     "context7@anthropic-plugin-directory": true,
     "playwright@anthropic-plugin-directory": true,
     "typescript-lsp@anthropic-plugin-directory": true,
     "pyright-lsp@anthropic-plugin-directory": true,
-    "superpowers@anthropic-plugin-directory": true
+    "superpowers@anthropic-plugin-directory": true,
+    "impeccable@impeccable": true
   }
 }
