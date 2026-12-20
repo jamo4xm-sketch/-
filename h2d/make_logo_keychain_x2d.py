@@ -17,9 +17,11 @@ import make_utas_x2d as X          # X2D filaments, project config, 3MF writer, 
 
 MARGIN, RING_OUT, RING_HOLE, HOLE_CLEAR = 1.6, 7.0, 3.6, 0.9
 UNDERCUT = 0.5                      # orange key is this much wider below the white lip on every side
-GAP = 3.0                           # space between keychains on the plate
+GAP = 2.0                           # space between keychains on the plate
 COLS, ROWS = 9, 6                   # 54 places -> 50 pieces
-AREA_W, AREA_H = 224.0, 200.0       # X2D area both heads reach (x 26..250), front part before the prime tower
+X_MIN, X_MAX, Y_MIN, Y_MAX = 22.0, 254.0, 6.0, 250.0   # X2D: aux head reaches x >= 20.5; front purge line at y ~ 0
+AREA_W, AREA_H = X_MAX - X_MIN, Y_MAX - Y_MIN
+# the prime tower goes into the free places of the last row (54 places - 50 keychains)
 
 
 def outline(logo_h):
@@ -49,6 +51,19 @@ def largest_logo():
         if COLS * w + (COLS - 1) * GAP <= AREA_W and ROWS * d + (ROWS - 1) * GAP <= AREA_H:
             best = h
     return best
+
+
+def grid(n, w, d):
+    """COLS x ROWS grid filling the plate; the prime tower sits in the empty places at the end of the last row."""
+    W, D = COLS * w + (COLS - 1) * GAP, ROWS * d + (ROWS - 1) * GAP
+    x0 = X_MIN + (AREA_W - W) / 2
+    y0 = Y_MIN + (AREA_H - D) / 2
+    pos = [(x0 + w / 2 + i * (w + GAP), y0 + d / 2 + j * (d + GAP)) for j in range(ROWS) for i in range(COLS)][:n]
+    free = COLS * ROWS - n
+    assert free * (w + GAP) >= 34, "no room left for the prime tower"
+    X.TOWER[0] = x0 + (COLS - free) * (w + GAP) + 2.0          # lower-left corner of the tower, in the free places
+    X.TOWER[1] = y0 + (ROWS - 1) * (d + GAP) + 1.0
+    return pos
 
 
 def meshes(logo_h):
@@ -108,8 +123,10 @@ if __name__ == "__main__":
     ms = meshes(h)
     allm = trimesh.util.concatenate(ms)
     w, d = allm.extents[:2]
-    pos = X.positions(a.count, w, d, gap=GAP)
+    pos = grid(a.count, w, d)
     cfg = X.project_config(a.count)
+    cfg["prime_tower_width"] = "30"
+    cfg["skirt_loops"] = "0"            # the skirt would run to the very edge of the plate
     name = f"UTAS_logo_keychain_X2D_{a.count}pcs"
     src = os.path.join(out, name + "_project.3mf")
     X.write_3mf(ms, src, pos, cfg)
