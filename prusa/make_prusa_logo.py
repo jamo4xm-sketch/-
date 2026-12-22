@@ -18,10 +18,10 @@ import prusa_profiles as P
 
 BUNDLE = "/usr/share/PrusaSlicer/profiles/PrusaResearch.ini"
 PRINTER, FILAMENT = "Original Prusa i3 MK3S & MK3S+", "Prusament PLA"
-PROFILES = {0.2: "0.20mm SPEED @MK3", 0.3: "0.30mm DRAFT @MK3"}
+PROFILES = {0.2: "0.20mm QUALITY @MK3", 0.3: "0.30mm DRAFT @MK3"}
 FIRST = 0.2                         # first layer height in both profiles
 LAYER = 0.2
-LOGO_LAYERS = 2
+LOGO_LAYERS = 3                     # each colour band is 0.6 mm thick
 MARGIN, RING_OUT, RING_HOLE, HOLE_CLEAR = 1.8, 8.0, 4.0, 1.0
 
 
@@ -57,16 +57,14 @@ def mesh(logo_h, base_t, three=False):
     return m, base2d, logo
 
 
-FAST = {  # tuned for small flat PLA parts on a MK3S+ (Prusa defaults are 20 / 80 / 40 / 35 mm/s)
-    "first_layer_speed": "30", "first_layer_extrusion_width": "0.5",
-    "solid_infill_speed": "120", "top_solid_infill_speed": "70", "infill_speed": "120",
-    "perimeter_speed": "60", "external_perimeter_speed": "45", "small_perimeter_speed": "40", "gap_fill_speed": "60",
-    "default_acceleration": "1250", "infill_acceleration": "1250", "perimeter_acceleration": "1000",
+STRONG = {  # solid part, Prusa's own QUALITY speeds (slow first layer), so layers bond
+    "fill_density": "100%", "fill_pattern": "rectilinear", "perimeters": "3",
+    "top_solid_layers": "5", "bottom_solid_layers": "4", "infill_overlap": "30%",
 }
 
 
 def slice_(stl, copies, base_t, out_gcode, extra=None, changes=None):
-    cfg = P.config(BUNDLE, PRINTER, PROFILES[LAYER], FILAMENT, {**FAST, **(extra or {})})
+    cfg = P.config(BUNDLE, PRINTER, PROFILES[LAYER], FILAMENT, {**STRONG, **(extra or {})})
     ini = out_gcode + ".ini"
     P.write(cfg, ini)
     cmd = ["prusa-slicer", "--export-gcode", "--load", ini, "--duplicate", str(copies), "--center", "125,105",
