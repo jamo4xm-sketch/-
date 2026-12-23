@@ -11,6 +11,12 @@
         "source": "github",
         "repo": "pbakaus/impeccable"
       }
+    },
+    "cinetic": {
+      "source": {
+        "source": "github",
+        "repo": "Leonxlnx/cinetic"
+      }
     }
   },
   "enabledPlugins": {
@@ -21,6 +27,7 @@
     "typescript-lsp@anthropic-plugin-directory": true,
     "pyright-lsp@anthropic-plugin-directory": true,
     "superpowers@anthropic-plugin-directory": true,
-    "impeccable@impeccable": true
+    "impeccable@impeccable": true,
+    "cinetic@cinetic": true
   }
 }
