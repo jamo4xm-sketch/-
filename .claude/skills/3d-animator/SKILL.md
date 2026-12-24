@@ -1,6 +1,6 @@
 ---
 name: 3d-animator
-description: Make cinematic 3D films and reels entirely in code, with no Blender. three.js scenes are rendered frame by frame in headless Chrome, with real camera moves, motion blur, depth of field, soft light, motion with weight, and sound timed to the picture. Use when the user wants a 3D animation, a desk, room or product scene, a "cinematic" shot, a code-only film, or says "no Blender" or "every frame in code". Also use it to re-dress a scene in a look: 12 one-flag styles (clay, paper, blueprint, voxel, synthwave, liquid chrome...) and 50 more in recipes/ten-looks (stained glass, knitted wool, ice, oil paint, mosaic, origami, porcelain, jade, gold leaf, felt, denim, marble, moss...).
+description: "Make cinematic 3D films and reels entirely in code, with no Blender. three.js scenes are rendered frame by frame in headless Chrome, with real camera moves, motion blur, depth of field, soft light, motion with weight, and sound timed to the picture. Use when the user wants a 3D animation, a desk, room or product scene, a \"cinematic\" shot, a code-only film, or says \"no Blender\" or \"every frame in code\". Also use it to re-dress a scene in a look: 12 one-flag styles (clay, paper, blueprint, voxel, synthwave, liquid chrome...) and 50 more in recipes/ten-looks (stained glass, knitted wool, ice, oil paint, mosaic, origami, porcelain, jade, gold leaf, felt, denim, marble, moss...)."
 ---
 
 # 3D Animator

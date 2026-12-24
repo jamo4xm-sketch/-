@@ -3,7 +3,7 @@ name: cli-anything
 description: >-
   Build a complete, stateful command-line interface (CLI) harness for any GUI
   application or codebase, following the CLI-Anything methodology in
-  HARNESS.md. Use when the user types /cli-anything <path-or-github-url>, or
+  HARNESS.md. Use when the user types /cli-anything followed by a path or GitHub URL, or
   asks to make a desktop app usable by AI agents through a CLI.
 ---
 

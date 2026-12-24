@@ -1,5 +1,5 @@
 ---
-description: Humanize writing with the humanizer skill. /human <text> rewrites that text; /human alone applies it to everything written for the rest of the session.
+description: Humanize writing with the humanizer skill. /human followed by text rewrites that text; /human alone applies it to everything written for the rest of the session.
 argument-hint: "[text to rewrite]"
 ---
 
