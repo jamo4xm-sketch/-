@@ -8,6 +8,10 @@ description: Helps users discover and install agent skills. Use when the user as
 > **This user's rule:** before installing, compare the find with the skills
 > already installed. Keep one per job, the best one; if it is the same or
 > worse, do not add it. New skills go in the repo's `.claude/skills/`.
+>
+> **Cloud sessions:** prefix commands with `NODE_USE_ENV_PROXY=1`
+> (`NODE_USE_ENV_PROXY=1 npx -y skills find resume`), or the search fails
+> with `SKILLS_SEARCH_FAILED` because Node skips the proxy.
 
 This skill helps you discover and install skills from the open agent skills ecosystem.
 
