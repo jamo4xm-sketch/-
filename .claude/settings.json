@@ -17,6 +17,12 @@
         "source": "github",
         "repo": "Leonxlnx/cinetic"
       }
+    },
+    "taste-skill": {
+      "source": {
+        "source": "github",
+        "repo": "Leonxlnx/taste-skill"
+      }
     }
   },
   "enabledPlugins": {
@@ -28,6 +34,7 @@
     "pyright-lsp@anthropic-plugin-directory": true,
     "superpowers@anthropic-plugin-directory": true,
     "impeccable@impeccable": true,
-    "cinetic@cinetic": true
+    "cinetic@cinetic": true,
+    "taste-skill@taste-skill": true
   }
 }
