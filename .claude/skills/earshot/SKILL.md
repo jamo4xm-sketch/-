@@ -6,8 +6,9 @@ description: Make sounds with earshot whenever a product, game, page, animation 
 # earshot: making and hearing sound
 
 > **This repo:** install the tool once per cloud session, pinned to the version that was read before adding it:
-> `uv tool install "earshot[mcp,measure,images] @ git+https://github.com/Leonxlnx/earshot@613c86743cc912c1dbbbf7a8c54ac472184b5b05"`
-> (swap `measure` for `listen` for the listening models: about 1.1 GB, needs download.pytorch.org allowed).
+> `uv tool install "earshot[mcp,listen,images] @ git+https://github.com/Leonxlnx/earshot@613c86743cc912c1dbbbf7a8c54ac472184b5b05"`
+> then `HF_HUB_DISABLE_XET=1 earshot doctor --fetch` for the listening models (about 1.1 GB; without that variable the
+> download is blocked in this cloud environment). Only making sounds? Use `earshot[mcp,measure]` and skip the fetch.
 > For real recordings use the `openverse-sfx` and `real-sfx` skills; upstream's `real-sound` skill is not kept here.
 
 ## Making sounds
