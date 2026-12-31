@@ -45,6 +45,6 @@
     "equity-research@claude-for-financial-services": true,
     "earnings-reviewer@claude-for-financial-services": true,
     "financial-analysis@claude-for-financial-services": true,
-    "investment-banking@claude-for-financial-services": true
+    "market-researcher@claude-for-financial-services": true
   }
 }
